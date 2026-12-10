@@ -1,5 +1,6 @@
 import Editor from "./editor";
 
 export type { EditorProps } from "./editor";
+export type { CanvasSildesProps } from "./canvas-slides";
 
-export { Editor };
+export default Editor;

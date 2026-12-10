@@ -100,16 +100,6 @@ const manifest = {
   name: slidesPkg.name,
   version: slidesPkg.version,
   type: "module",
-  files: [
-    "index.js",
-    "index.d.ts",
-    "lib",
-    "types",
-    "fonts",
-    "styles.css",
-    "styles.css.d.ts",
-    "merged.svg",
-  ],
   exports: {
     ".": {
       types: "./index.d.ts",
