@@ -1,0 +1,251 @@
+import { useRef } from 'react'
+import katex from 'katex'
+import 'katex/dist/katex.min.css'
+import {
+  BaseBoxShapeTool,
+  BaseBoxShapeUtil,
+  DefaultColorStyle,
+  HTMLContainer,
+  RecordProps,
+  T,
+  TLDefaultColorStyle,
+  TLShape,
+  getDefaultColorTheme,
+  useValue,
+} from 'tldraw'
+
+declare module 'tldraw' {
+  export interface TLGlobalShapePropsMap {
+    formula: {
+      w: number
+      h: number
+      latex: string
+      color: TLDefaultColorStyle
+    }
+  }
+}
+
+export type FormulaShape = TLShape<'formula'>
+
+type LatexSnippet = {
+  label: string
+  insert: string
+  cursorOffset?: number // How many characters back from the end of `insert` to place the cursor
+}
+
+const LATEX_SNIPPETS: LatexSnippet[] = [
+  { label: 'a/b', insert: '\\frac{}{}', cursorOffset: 3 },
+  { label: 'xⁿ', insert: '^{}', cursorOffset: 1 },
+  { label: 'xₙ', insert: '_{}', cursorOffset: 1 },
+  { label: '√x', insert: '\\sqrt{}', cursorOffset: 1 },
+  { label: '∫', insert: '\\int_{a}^{b} ', cursorOffset: 0 },
+  { label: '∑', insert: '\\sum_{i=1}^{n} ', cursorOffset: 0 },
+  { label: 'lim', insert: '\\lim_{x \\to \\infty} ', cursorOffset: 0 },
+  { label: 'π', insert: '\\pi ' },
+  { label: 'θ', insert: '\\theta ' },
+  { label: 'α', insert: '\\alpha ' },
+  { label: 'β', insert: '\\beta ' },
+  { label: 'Δ', insert: '\\Delta ' },
+  { label: '∞', insert: '\\infty ' },
+  { label: '±', insert: '\\pm ' },
+  { label: '≈', insert: '\\approx ' },
+  { label: '≤', insert: '\\leq ' },
+  { label: '≥', insert: '\\geq ' },
+  { label: '→', insert: '\\rightarrow ' },
+]
+
+function FormulaEditor({ shape }: { shape: FormulaShape }) {
+  const inputRef = useRef<HTMLInputElement>(null)
+  const editor = (window as any).__tldraw_editor // Or pass `this.editor` as a prop from `component()`
+  return null
+}
+
+export class FormulaShapeUtil extends BaseBoxShapeUtil<FormulaShape> {
+  static override type = 'formula' as const
+
+  static override props: RecordProps<FormulaShape> = {
+    w: T.number,
+    h: T.number,
+    latex: T.string,
+    color: DefaultColorStyle,
+  }
+
+  override canEdit() {
+    return true
+  }
+
+  override getDefaultProps(): FormulaShape['props'] {
+    return {
+      w: 360,
+      h: 120,
+      latex: String.raw`E = mc^2`,
+      color: 'black',
+    }
+  }
+
+  override getIndicatorPath(shape: FormulaShape): Path2D {
+    const path = new Path2D()
+    path.rect(0, 0, shape.props.w, shape.props.h)
+    return path
+  }
+
+  override component(shape: FormulaShape) {
+    const inputRef = useRef<HTMLInputElement>(null)
+    const isEditing = this.editor.getEditingShapeId() === shape.id
+    const isDarkMode = useValue('isDarkMode', () => this.editor.user.getIsDarkMode(), [this.editor])
+    const theme = getDefaultColorTheme({ isDarkMode })
+    const strokeColor = theme[shape.props.color].solid
+
+    const html = katex.renderToString(shape.props.latex || '\\text{Empty formula}', {
+      throwOnError: false,
+      displayMode: true,
+    })
+
+    const insertSnippet = (snippet: LatexSnippet) => {
+      const input = inputRef.current
+      const current = shape.props.latex
+      const start = input?.selectionStart ?? current.length
+      const end = input?.selectionEnd ?? current.length
+
+      const nextLatex = current.slice(0, start) + snippet.insert + current.slice(end)
+      this.editor.updateShape<FormulaShape>({
+        id: shape.id,
+        type: 'formula',
+        props: { latex: nextLatex },
+      })
+
+      // Restore focus & move cursor inside `{}` braces
+      requestAnimationFrame(() => {
+        if (!inputRef.current) return
+        inputRef.current.focus()
+        const pos = start + snippet.insert.length - (snippet.cursorOffset ?? 0)
+        inputRef.current.setSelectionRange(pos, pos)
+      })
+    }
+
+    return (
+      <HTMLContainer
+        style={{
+          width: shape.props.w,
+          height: shape.props.h,
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          justifyContent: 'center',
+          color: strokeColor,
+          pointerEvents: isEditing ? 'all' : 'none',
+          padding: 8,
+          overflow: 'visible',
+        }}
+      >
+        {isEditing ? (
+          <div
+            onPointerDown={(e) => e.stopPropagation()}
+            style={{
+              width: '100%',
+              minWidth: 320,
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 6,
+              padding: 8,
+              borderRadius: 8,
+              background: 'var(--tl-color-panel)',
+              border: '1px solid var(--tl-color-selected)',
+              boxShadow: '0 6px 20px rgba(0, 0, 0, 0.18)',
+              zIndex: 10,
+            }}
+          >
+            {/* Live preview while typing */}
+            <div
+              style={{
+                minHeight: 36,
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                fontSize: 20,
+                padding: '2px 4px',
+              }}
+              dangerouslySetInnerHTML={{ __html: html }}
+            />
+
+            {/* Raw LaTeX input */}
+            <input
+              ref={inputRef}
+              autoFocus
+              value={shape.props.latex}
+              placeholder="Type LaTeX, e.g. \frac{a}{b}"
+              onChange={(e) =>
+                this.editor.updateShape<FormulaShape>({
+                  id: shape.id,
+                  type: 'formula',
+                  props: { latex: e.target.value },
+                })
+              }
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === 'Escape') {
+                  this.editor.setEditingShape(null)
+                }
+              }}
+              style={{
+                width: '100%',
+                padding: '6px 8px',
+                fontSize: 13,
+                fontFamily: 'monospace',
+                borderRadius: 5,
+                border: '1px solid var(--tl-color-divider)',
+                background: 'var(--tl-color-muted-2)',
+                color: 'var(--tl-color-text)',
+                outline: 'none',
+              }}
+            />
+
+            {/* Quick symbol palette */}
+            <div
+              style={{
+                display: 'flex',
+                flexWrap: 'wrap',
+                gap: 4,
+              }}
+            >
+              {LATEX_SNIPPETS.map((snippet) => (
+                <button
+                  key={snippet.label}
+                  type="button"
+                  title={snippet.insert.trim()}
+                  onMouseDown={(e) => {
+                    // Prevent button click from stealing focus/blurring the input
+                    e.preventDefault()
+                    insertSnippet(snippet)
+                  }}
+                  style={{
+                    padding: '3px 7px',
+                    fontSize: 13,
+                    borderRadius: 4,
+                    border: '1px solid var(--tl-color-divider)',
+                    background: 'var(--tl-color-low)',
+                    color: 'var(--tl-color-text)',
+                    cursor: 'pointer',
+                    fontFamily: 'serif',
+                  }}
+                >
+                  {snippet.label}
+                </button>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <div
+            style={{ fontSize: Math.max(16, Math.min(shape.props.h * 0.45, 48)) }}
+            dangerouslySetInnerHTML={{ __html: html }}
+          />
+        )}
+      </HTMLContainer>
+    )
+  }
+}
+
+export class FormulaTool extends BaseBoxShapeTool {
+  static override id = 'formula'
+  static override initial = 'idle'
+  override shapeType = 'formula' as const
+}

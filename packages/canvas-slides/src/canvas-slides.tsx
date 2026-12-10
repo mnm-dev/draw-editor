@@ -1,0 +1,113 @@
+import {
+  Editor,
+  HistoryEntry,
+  TLAssetStore,
+  TLComponents,
+  Tldraw,
+  TLEditorSnapshot,
+  TLPageId,
+  TLRecord,
+  TLStoreSnapshot,
+  TLUiOverrides,
+} from "@draw-editor/core";
+import { PageCameraController } from "./components/controllers/page-camera";
+import { overrides, tools } from "./tools";
+import { shapeUtils } from "./shapes";
+import { useOnMount } from "./hooks/on-mount";
+import { setupSlideConstraints } from "./utilities/slide-constraints";
+import {
+  ACCEPTED_IMAGE_MIME_TYPES,
+  ACCEPTED_VIDEOS_MIME_TYPES,
+  MAX_ASSET_SIZE,
+  MAX_IMAGE_DIMENSION,
+} from "./constants";
+import { assetsUrls } from "./assets";
+import { PageMenu } from "./components/menus/page";
+import { MainMenu } from "./components/menus/main";
+import { Toolbar } from "./components/toolbar";
+import { PresentationController } from "./components/controllers/presentation";
+import { actionsOverride } from "./utilities/actions-override";
+import { FocusModeMenu } from "./components/menus/focus";
+import { MiniMap } from "./components/mini-map";
+import { ContextMenu } from "./components/menus/context";
+import { InFrontOfTheCanvas } from "./components/in-front-of-the-canvas";
+import { InstrumentsProvider } from "./components/instruments/provider";
+import { OnTheCanvas } from "./components/on-the-canvas";
+import { StylePanel } from "./components/style-panel";
+import { TopPanel } from "./components/top-pannel";
+import { MenuPanel } from "./components/menus/panel";
+import { ActionMenu } from "./components/menus/actions";
+import { QuickActions } from "./components/quick-actions";
+import { SlideBackground } from "./components/slide/background";
+import { SlideSurface } from "./components/slide/surface";
+import { ComponentType } from "react";
+
+const SLIDE_COMPONENTS: TLComponents = {
+  OnTheCanvas: OnTheCanvas,
+  InFrontOfTheCanvas: InFrontOfTheCanvas,
+  PageMenu: PageMenu,
+  MainMenu: MainMenu,
+  Toolbar: Toolbar,
+  StylePanel: StylePanel,
+  TopPanel: TopPanel,
+  MenuPanel: MenuPanel,
+  QuickActions: QuickActions,
+  ActionsMenu: ActionMenu,
+  ContextMenu: ContextMenu,
+  FocusModeContent: FocusModeMenu,
+  Minimap: MiniMap,
+  Background: SlideBackground,
+};
+
+const SLIDE_OVERRIDES: TLUiOverrides = {
+  tools(editor, tools) {
+    overrides.forEach((overrideFn) => {
+      const override = overrideFn(editor);
+      tools[override.id] = override;
+    });
+    return tools;
+  },
+  actions: actionsOverride,
+};
+
+export interface CanvasSildesProps {
+  readOnly?: boolean;
+  /** Optional initial snapshot (from store / saved drawing). */
+  snapshot?: TLEditorSnapshot | TLStoreSnapshot | null;
+  onMount?: (editor: Editor) => void;
+  onChange?: (entry: HistoryEntry<TLRecord>) => void;
+  onPageChange?: (page: TLPageId) => void;
+  assetStore?: TLAssetStore;
+}
+
+function CanvasSildes(props: CanvasSildesProps) {
+  const onMount = useOnMount(props);
+
+  return (
+    <InstrumentsProvider>
+      <Tldraw
+        tools={tools}
+        shapeUtils={shapeUtils}
+        assetUrls={assetsUrls}
+        assets={props.assetStore}
+        components={SLIDE_COMPONENTS}
+        overrides={SLIDE_OVERRIDES}
+        maxImageDimension={MAX_IMAGE_DIMENSION}
+        maxAssetSize={MAX_ASSET_SIZE}
+        acceptedImageMimeTypes={ACCEPTED_IMAGE_MIME_TYPES}
+        acceptedVideoMimeTypes={ACCEPTED_VIDEOS_MIME_TYPES}
+        onMount={(editor) => {
+          setupSlideConstraints(editor);
+          onMount(editor);
+        }}
+        options={{
+          actionShortcutsLocation: "toolbar",
+        }}
+      >
+        <PresentationController />
+        <PageCameraController />
+      </Tldraw>
+    </InstrumentsProvider>
+  );
+}
+export default CanvasSildes;

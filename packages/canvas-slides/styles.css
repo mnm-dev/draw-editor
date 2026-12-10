@@ -1,0 +1,15 @@
+@import "katex/dist/katex.min.css";
+@import "mafs/core.css";
+@import "@draw-editor/core/styles.css";
+.MafsView {
+  --mafs-bg: var(--tl-color-background);
+  --mafs-fg: var(--tl-color-text);
+  --mafs-axis-stroke-width: 3px;
+  --grid-line-subdivision-color: var(--tl-color-text-3);
+  --mafs-line-color: var(--tl-color-text-3);
+  font-family: inherit !important;
+}
+.MafsView text {
+  font-size: 18px !important;
+  font-weight: 600;
+}

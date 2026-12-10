@@ -1,0 +1,48 @@
+{
+  "name": "@draw-editor/core",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "source": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./styles.css": "./styles.css"
+  },
+  "scripts": {
+    "build:types": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@tiptap/core": "^3.12.1",
+    "@tiptap/extension-code": "^3.12.1",
+    "@tiptap/extension-highlight": "^3.12.1",
+    "@tiptap/extension-list": "^3.12.1",
+    "@tiptap/extension-typography": "3.13.0",
+    "@tiptap/pm": "^3.12.1",
+    "@tiptap/react": "^3.12.1",
+    "@tiptap/starter-kit": "^3.12.1",
+    "classnames": "^2.5.1",
+    "idb": "^7.1.1",
+    "lz-string": "^1.5.0",
+    "radix-ui": "^1.4.2"
+  },
+  "peerDependencies": {
+    "react": "^18.2.0 || ^19.2.1",
+    "react-dom": "^18.2.0 || ^19.2.1"
+  },
+  "devDependencies": {
+    "@draw-editor/driver": "workspace:*",
+    "@draw-editor/editor": "workspace:*",
+    "@draw-editor/state": "workspace:*",
+    "@draw-editor/state-react": "workspace:*",
+    "@draw-editor/store": "workspace:*",
+    "@draw-editor/tlschema": "workspace:*",
+    "@draw-editor/utils": "workspace:*",
+    "@draw-editor/validate": "workspace:*",
+    "@types/node": "^26.6.6",
+    "@types/react": "^19.2.2",
+    "@types/react-dom": "^19.2.2",
+    "tsup": "^9.0.0",
+    "typescript": "6.0.3"
+  }
+}
