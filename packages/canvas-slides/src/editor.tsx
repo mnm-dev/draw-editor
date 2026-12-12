@@ -33,4 +33,3 @@ function EditorWrapper({
 }
 
 export default EditorWrapper;
-export { useEditor } from "@draw-editor/core";

@@ -1,4 +1,4 @@
-import Editor, { useEditor } from "./editor";
+import Editor from "./editor";
 
 export type { EditorProps } from "./editor";
 export type { CanvasSildesProps } from "./canvas-slides";
@@ -12,5 +12,4 @@ export type {
   TLRecord,
 } from "@draw-editor/core";
 
-export { useEditor };
 export default Editor;
