@@ -15,12 +15,6 @@ import { overrides, tools } from "./tools";
 import { shapeUtils } from "./shapes";
 import { useOnMount } from "./hooks/on-mount";
 import { setupSlideConstraints } from "./utilities/slide-constraints";
-import {
-  ACCEPTED_IMAGE_MIME_TYPES,
-  ACCEPTED_VIDEOS_MIME_TYPES,
-  MAX_ASSET_SIZE,
-  MAX_IMAGE_DIMENSION,
-} from "./constants";
 import { assetsUrls } from "./assets";
 import { PageMenu } from "./components/menus/page";
 import { MainMenu } from "./components/menus/main";
@@ -39,8 +33,7 @@ import { MenuPanel } from "./components/menus/panel";
 import { ActionMenu } from "./components/menus/actions";
 import { QuickActions } from "./components/quick-actions";
 import { SlideBackground } from "./components/slide/background";
-import { SlideSurface } from "./components/slide/surface";
-import { ComponentType } from "react";
+import { PropsWithChildren } from "react";
 
 const SLIDE_COMPONENTS: TLComponents = {
   OnTheCanvas: OnTheCanvas,
@@ -79,9 +72,17 @@ export interface CanvasSildesProps {
   onChange?: (entry: HistoryEntry<TLRecord>) => void;
   onPageChange?: (page: TLPageId) => void;
   assetStore?: TLAssetStore;
+  maxImageDimension?: number;
+  maxAssetSize?: number;
+  acceptedImageMimeTypes?: string[];
+  acceptedVideoMimeTypes?: string[];
+  maxPages?: number;
 }
 
-function CanvasSildes(props: CanvasSildesProps) {
+function CanvasSildes({
+  children,
+  ...props
+}: PropsWithChildren<CanvasSildesProps>) {
   const onMount = useOnMount(props);
 
   return (
@@ -94,18 +95,20 @@ function CanvasSildes(props: CanvasSildesProps) {
         assets={props.assetStore}
         components={SLIDE_COMPONENTS}
         overrides={SLIDE_OVERRIDES}
-        maxImageDimension={MAX_IMAGE_DIMENSION}
-        maxAssetSize={MAX_ASSET_SIZE}
-        acceptedImageMimeTypes={ACCEPTED_IMAGE_MIME_TYPES}
-        acceptedVideoMimeTypes={ACCEPTED_VIDEOS_MIME_TYPES}
+        maxImageDimension={props.maxImageDimension}
+        maxAssetSize={props.maxAssetSize}
+        acceptedImageMimeTypes={props.acceptedImageMimeTypes}
+        acceptedVideoMimeTypes={props.acceptedVideoMimeTypes}
         onMount={(editor) => {
           setupSlideConstraints(editor);
           onMount(editor);
         }}
         options={{
           actionShortcutsLocation: "toolbar",
+          maxPages: props.maxPages,
         }}
       >
+        {children}
         <PresentationController />
         <PageCameraController />
       </Tldraw>

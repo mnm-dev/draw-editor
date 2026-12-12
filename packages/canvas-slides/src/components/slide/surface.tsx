@@ -2,6 +2,42 @@ import { useEditor, useValue } from "@draw-editor/core";
 import { PAGE_BOUNDS } from "../../constants";
 import { useBrand } from "../../assets/brand";
 
+function Icon() {
+  const { icon: BrandIcon } = useBrand();
+
+  if (BrandIcon)
+    return (
+      <div
+        style={{
+          position: "absolute",
+          top: 4,
+          left: 4,
+          opacity: 0.5,
+        }}
+      >
+        <BrandIcon />
+      </div>
+    );
+  return null;
+}
+function Watermark() {
+  const { watermark: BrandWatermark } = useBrand();
+  if (BrandWatermark)
+    return (
+      <div
+        style={{
+          position: "absolute",
+          bottom: 4,
+          right: 4,
+          opacity: 0.5,
+        }}
+      >
+        <BrandWatermark />
+      </div>
+    );
+  return null;
+}
+
 export function SlideSurface() {
   const editor = useEditor();
   const isDarkMode = useValue("isDarkMode", () => editor.user.getIsDarkMode(), [
@@ -12,7 +48,6 @@ export function SlideSurface() {
     () => editor.getInstanceState().isFocusMode,
     [editor],
   );
-  const { watermarkUrl, logoUrl } = useBrand();
   return (
     <div
       style={{
@@ -30,33 +65,8 @@ export function SlideSurface() {
         pointerEvents: "none",
       }}
     >
-      {logoUrl && (
-        <img
-          src={logoUrl}
-          style={{
-            position: "absolute",
-            top: 4,
-            left: 4,
-            width: 100,
-            height: 50,
-            opacity: 0.5,
-          }}
-        />
-      )}
-
-      {watermarkUrl && (
-        <img
-          src={watermarkUrl}
-          style={{
-            position: "absolute",
-            bottom: 4,
-            right: 4,
-            width: 100,
-            height: 50,
-            opacity: 0.5,
-          }}
-        />
-      )}
+      <Icon />
+      <Watermark />
     </div>
   );
 }

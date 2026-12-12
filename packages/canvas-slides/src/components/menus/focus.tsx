@@ -6,7 +6,6 @@ import {
   useTranslation,
   useValue,
 } from "@draw-editor/core";
-import { useBrand } from "../../assets/brand";
 
 export function FocusModeMenu() {
   const editor = useEditor();
@@ -19,7 +18,7 @@ export function FocusModeMenu() {
     [editor],
   );
   const currentIndex = pages.findIndex((p) => p.id === currentPageId);
-  const { iconUrl } = useBrand();
+
   return (
     <>
       <div className="tlui-layout__top">
@@ -31,15 +30,6 @@ export function FocusModeMenu() {
         >
           <TldrawUiButtonIcon icon="close" />
         </TldrawUiButton>
-        {iconUrl && (
-          <img
-            src={iconUrl}
-            style={{
-              width: 32,
-              height: 32,
-            }}
-          />
-        )}
       </div>
       <span style={{ fontVariantNumeric: "tabular-nums", fontWeight: 600 }}>
         {currentIndex + 1} / {pages.length} · {pages[currentIndex]?.name}

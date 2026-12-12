@@ -1,9 +1,14 @@
-import { createContext, PropsWithChildren, useContext } from "react";
+import {
+  ComponentType,
+  createContext,
+  PropsWithChildren,
+  useContext,
+} from "react";
 
 export interface BrandContextType {
-  iconUrl?: string;
-  logoUrl?: string;
-  watermarkUrl?: string;
+  icon?: ComponentType | null;
+  logo?: ComponentType | null;
+  watermark?: ComponentType | null;
 }
 
 const BranContext = createContext<BrandContextType | null>(null);
