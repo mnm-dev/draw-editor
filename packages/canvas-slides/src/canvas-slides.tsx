@@ -66,6 +66,7 @@ const SLIDE_OVERRIDES: TLUiOverrides = {
 export interface CanvasSildesProps {
   readOnly?: boolean;
   persistanceKey?: string;
+  className?: string;
   /** Optional initial snapshot (from store / saved drawing). */
   snapshot?: TLEditorSnapshot | TLStoreSnapshot | null;
   onMount?: (editor: Editor) => void;
@@ -88,6 +89,7 @@ function CanvasSildes({
   return (
     <InstrumentsProvider>
       <Tldraw
+        className={props.className}
         persistenceKey={props.persistanceKey}
         tools={tools}
         shapeUtils={shapeUtils}

@@ -1,14 +1,18 @@
-import { Editor } from "@mnm-dev/canvas-slides";
+import Editor from "@mnm-dev/canvas-slides";
 import "@mnm-dev/canvas-slides/styles.css";
+import { Icon, Logo, TopPanel, Watermark } from "./client";
 
 export default function Home() {
   return (
-    <main className="relative flex h-screen w-full flex-col bg-zinc-950 text-white overflow-hidden">
+    <main className="relative  h-screen w-full ">
       <Editor
         brand={{
-          iconUrl: "/icon.png",
-          logoUrl: "/logo.png",
-          watermarkUrl: "/watermark.png",
+          icon: Icon,
+          watermark: Watermark,
+          logo: Logo,
+        }}
+        config={{
+          topPannelComponent: TopPanel,
         }}
       />
     </main>

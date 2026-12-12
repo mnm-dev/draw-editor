@@ -187,18 +187,7 @@ function FontPopover({ disabled }: { disabled?: boolean }) {
   );
 }
 
-export function StylePanel({
-  isMobile,
-  styles,
-  children,
-}: TLUiStylePanelProps) {
-  const editor = useEditor();
-  const disabled = useValue(
-    "disable style panel",
-    () => editor.isInAny("hand", "zoom", "eraser", "laser"),
-    [editor],
-  );
-  console.log({ styles });
+export function StylePanel({ isMobile }: TLUiStylePanelProps) {
   if (isMobile)
     return (
       <DefaultStylePanel isMobile>
@@ -208,11 +197,11 @@ export function StylePanel({
 
   return (
     <div style={{ position: "fixed" }}>
-      <ColorsPopover disabled={disabled} />
-      <FillPopover disabled={disabled} />
-      <DashPopover disabled={disabled} />
-      <SizePopover disabled={disabled} />
-      <FontPopover disabled={disabled} />
+      <ColorsPopover />
+      <FillPopover />
+      <DashPopover />
+      <SizePopover />
+      <FontPopover />
     </div>
   );
 }

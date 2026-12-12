@@ -1,4 +1,4 @@
-import { Editor } from "@mnm-dev/canvas-slides";
+import Editor from "@mnm-dev/canvas-slides";
 import "@mnm-dev/canvas-slides/styles.css";
 
 export default function Home() {

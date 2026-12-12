@@ -12,9 +12,11 @@ import {
   useValue,
 } from "@draw-editor/core";
 import { exportSlidesToPdf } from "../../utilities/export-pdf";
+import { useConfig } from "../../config";
 
 export function PageMenu() {
   const editor = useEditor();
+  const { allowGeneratePDF } = useConfig();
   const pages = useValue("pages", () => editor.getPages(), [editor]);
   const currentPageId = useValue(
     "currentPageId",
@@ -221,15 +223,17 @@ export function PageMenu() {
           <TldrawUiButtonIcon icon="slide-add" />
         </TldrawUiButton>
       )}
-      <TldrawUiButton
-        type="normal"
-        title="PDF version"
-        onClick={() => {
-          exportSlidesToPdf(editor);
-        }}
-      >
-        <TldrawUiButtonIcon icon="pdf" />
-      </TldrawUiButton>
+      {allowGeneratePDF && (
+        <TldrawUiButton
+          type="normal"
+          title="PDF version"
+          onClick={() => {
+            exportSlidesToPdf(editor);
+          }}
+        >
+          <TldrawUiButtonIcon icon="pdf" />
+        </TldrawUiButton>
+      )}
       <TldrawUiButton
         type="normal"
         title="Present slideshow"
