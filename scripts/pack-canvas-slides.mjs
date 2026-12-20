@@ -142,6 +142,10 @@ const manifest = {
   name: slidesPkg.name,
   version,
   type: "module",
+  repository: {
+    "type": "git",
+    "url": "https://github.com/mnm-dev/draw-editor.git"
+  },
   exports: {
     ".": {
       types: "./index.d.ts",

@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: read
+  id-token: write
 
 concurrency:
   group: publish-canvas-slides-${{ github.ref }}
@@ -51,6 +52,5 @@ jobs:
 
       - name: Publish to npm
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           VERSION: ${{ steps.version.outputs.version }}
         run: npm publish "./out/mnm-dev-canvas-slides-${VERSION}.tgz" --access public
