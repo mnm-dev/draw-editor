@@ -1,6 +1,7 @@
 import { spawnSync } from "node:child_process";
 import {
   cpSync,
+  existsSync,
   mkdirSync,
   readdirSync,
   readFileSync,
@@ -12,8 +13,37 @@ import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const publishDir = join(root, "out", "canvas-slides");
+const outDir = join(root, "out");
 const slidesDir = join(root, "packages", "canvas-slides");
 const coreDir = join(root, "internal", "core");
+
+const SEMVER_RE =
+  /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(?:-[0-9A-Za-z.-]+)?(?:\+[0-9A-Za-z.-]+)?$/;
+
+function resolveVersion() {
+  let version = process.env.CANVAS_SLIDES_VERSION;
+  const args = process.argv.slice(2);
+
+  for (let i = 0; i < args.length; i++) {
+    const arg = args[i];
+    if (arg === "--version") {
+      version = args[++i];
+    } else if (arg.startsWith("--version=")) {
+      version = arg.slice("--version=".length);
+    }
+  }
+
+  if (version !== undefined) {
+    version = version.trim().replace(/^v/, "");
+    if (!SEMVER_RE.test(version)) {
+      throw new Error(
+        `Invalid version "${version}". Expected a semver version like 1.2.3 or v1.2.3.`,
+      );
+    }
+  }
+
+  return version;
+}
 
 // 1. Build types across workspace & bundle canvas-slides
 for (const cmd of [
@@ -29,7 +59,16 @@ for (const cmd of [
 rmSync(publishDir, { recursive: true, force: true });
 mkdirSync(publishDir, { recursive: true });
 
+if (existsSync(outDir)) {
+  for (const name of readdirSync(outDir)) {
+    if (name.startsWith("mnm-dev-canvas-slides-") && name.endsWith(".tgz")) {
+      rmSync(join(outDir, name), { force: true });
+    }
+  }
+}
+
 cpSync(join(slidesDir, "dist"), publishDir, { recursive: true });
+cpSync(join(slidesDir, "README.md"), join(publishDir, "README.md"));
 
 // build css
 const rawCss = readFileSync(join(slidesDir, "styles.css"), "utf8");
@@ -96,9 +135,12 @@ const slidesPkg = readPackage(slidesDir);
 visit(slidesPkg.name);
 
 // 4. Write clean manifest & pack
+const versionOverride = resolveVersion();
+const version = versionOverride ?? slidesPkg.version;
+
 const manifest = {
   name: slidesPkg.name,
-  version: slidesPkg.version,
+  version,
   type: "module",
   exports: {
     ".": {
@@ -127,3 +169,6 @@ const packed = spawnSync("pnpm", ["pack", "--pack-destination", ".."], {
   stdio: "inherit",
 });
 if (packed.status !== 0) process.exit(packed.status ?? 1);
+
+const tarballName = `${slidesPkg.name.replace(/^@/, "").replace("/", "-")}-${version}.tgz`;
+console.log(`Packed ${join(outDir, tarballName)}`);
