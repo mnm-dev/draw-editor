@@ -1,0 +1,103 @@
+# @mnm-dev/canvas-slides
+
+A slide-based whiteboard editor built on a customized tldraw workspace, with geometry instruments (ruler, protractor, set square, compass), math shapes, presentation mode, and PDF export.
+
+## Installation
+
+```bash
+pnpm add @mnm-dev/canvas-slides react react-dom
+```
+
+Peer dependencies: `react` and `react-dom` (`^18.2.0` or `^19.2.1`).
+
+## Usage
+
+```tsx
+"use client";
+
+import Editor from "@mnm-dev/canvas-slides";
+import "@mnm-dev/canvas-slides/styles.css";
+
+export default function Page() {
+  return (
+    <main className="h-screen w-full">
+      <Editor />
+    </main>
+  );
+}
+```
+
+### Persistence and realtime sync
+
+Pass a saved document snapshot and listen for document changes:
+
+```tsx
+"use client";
+
+import { useState } from "react";
+import Editor, {
+  type TLEditorSnapshot,
+  type TLStoreSnapshot,
+} from "@mnm-dev/canvas-slides";
+import "@mnm-dev/canvas-slides/styles.css";
+
+export function Board({
+  initialDocument,
+  onDocumentChange,
+}: {
+  initialDocument: TLStoreSnapshot | null;
+  onDocumentChange: (snapshot: TLEditorSnapshot["document"]) => void;
+}) {
+  return (
+    <Editor
+      snapshot={initialDocument}
+      onMount={(editor) => {
+        // Save the document, including synced geometry instrument state.
+        const save = () => onDocumentChange(editor.getSnapshot().document);
+        // call save() on a flush/debounce
+        void save;
+      }}
+      onChange={(entry) => {
+        // entry.changes contains document-scoped store changes,
+        // including geometry instrument records.
+        console.log(entry.changes);
+      }}
+    />
+  );
+}
+```
+
+For realtime collaboration, relay document-scoped `onChange` diffs (or persist `editor.getSnapshot().document` and load it through `snapshot`). Geometry instrument state is stored in document-scoped custom records, so it is included in snapshots and document changes automatically.
+
+## Props
+
+| Prop | Type | Description |
+| --- | --- | --- |
+| `snapshot` | `TLEditorSnapshot \| TLStoreSnapshot \| null` | Initial document snapshot. |
+| `onMount` | `(editor: Editor) => void` | Called after mount and after the initial snapshot is loaded. |
+| `onChange` | `(entry: HistoryEntry<TLRecord>) => void` | Called for user document changes. |
+| `onPageChange` | `(pageId: TLPageId) => void` | Called when the current page changes. |
+| `readOnly` | `boolean` | Disables editing; geometry instruments remain visible and are not interactive. |
+| `persistanceKey` | `string` | Optional local persistence key. |
+| `className` | `string` | Class name for the editor container. |
+| `assetStore` | `TLAssetStore` | Custom asset upload/resolve store. |
+| `maxPages` | `number` | Maximum number of slides/pages. |
+| `fallback` | `ReactNode` | Suspense fallback while the editor loads. |
+| `brand` | `{ icon?, logo?, watermark? }` | Custom brand components. |
+| `config` | `{ allowGeneratePDF?, topPannelComponent? }` | Optional editor UI configuration. |
+
+## Exports
+
+```ts
+import Editor, {
+  type EditorProps,
+  type CanvasSildesProps,
+  type Editor as EditorInstance,
+  type TLEditorSnapshot,
+  type TLStoreSnapshot,
+  type TLAsset,
+  type HistoryEntry,
+  type TLPageId,
+  type TLRecord,
+} from "@mnm-dev/canvas-slides";
+```

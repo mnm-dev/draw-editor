@@ -6,7 +6,8 @@
     "build:types": "pnpm -r --filter @draw-editor/utils --filter @draw-editor/validate --filter @draw-editor/state --filter @draw-editor/state-react --filter @draw-editor/store --filter @draw-editor/tlschema --filter @draw-editor/editor --filter @draw-editor/driver --filter @draw-editor/core --filter @mnm-dev/canvas-slides build:types",
     "typecheck": "pnpm -r typecheck",
     "pack:core": "node scripts/pack-core.mjs",
-    "pack:canvas-slides": "node scripts/pack-canvas-slides.mjs"
+    "pack:canvas-slides": "node scripts/pack-canvas-slides.mjs",
+    "release:canvas-slides": "node scripts/release-canvas-slides.mjs"
   },
   "packageManager": "pnpm@12.16.1"
 }
