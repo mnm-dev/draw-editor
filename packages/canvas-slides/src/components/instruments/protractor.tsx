@@ -9,6 +9,9 @@ export function Protractor() {
   const isDarkMode = useValue("isDarkMode", () => editor.user.getIsDarkMode(), [
     editor,
   ]);
+  const isReadonly = useValue("isReadonly", () => editor.getIsReadonly(), [
+    editor,
+  ]);
   const { protractor, setProtractor } = useInstruments();
   if (!protractor) return null;
   const { cx, cy, r, rotation, armAngle } = protractor;
@@ -35,16 +38,25 @@ export function Protractor() {
     >
       <svg width={w} height={h} style={{ overflow: "visible" }}>
         <g
-          onPointerDown={(e) => {
-            const startCx = cx;
-            const startCy = cy;
-            startPageDrag(editor, e, (dx, dy) => {
-              setProtractor((prev) =>
-                prev ? { ...prev, cx: startCx + dx, cy: startCy + dy } : null,
-              );
-            });
+          onPointerDown={
+            isReadonly
+              ? undefined
+              : (e) => {
+                  const startCx = cx;
+                  const startCy = cy;
+                  startPageDrag(editor, e, (dx, dy) => {
+                    setProtractor((prev) =>
+                      prev
+                        ? { ...prev, cx: startCx + dx, cy: startCy + dy }
+                        : null,
+                    );
+                  });
+                }
+          }
+          style={{
+            pointerEvents: isReadonly ? "none" : "all",
+            cursor: isReadonly ? undefined : "move",
           }}
-          style={{ pointerEvents: "all", cursor: "move" }}
         >
           <path
             d={`M 0 ${h} A ${r} ${r} 0 0 1 ${w} ${h} Z`}
@@ -106,23 +118,32 @@ export function Protractor() {
 
         {/* Draggable angle arm */}
         <g
-          onPointerDown={(e) => {
-            const rotRad = (rotation * Math.PI) / 180;
-            startPageDrag(editor, e, (_dx, _dy, pt, shift) => {
-              const vx = pt.x - cx;
-              const vy = pt.y - cy;
-              const lx = vx * Math.cos(-rotRad) - vy * Math.sin(-rotRad);
-              const ly = vx * Math.sin(-rotRad) + vy * Math.cos(-rotRad);
-              let deg = (Math.atan2(-ly, lx) * 180) / Math.PI;
-              if (deg < -90) deg = 180;
-              else if (deg < 0) deg = 0;
-              deg = shift ? Math.round(deg / 5) * 5 : Math.round(deg * 10) / 10;
-              setProtractor((prev) =>
-                prev ? { ...prev, armAngle: deg } : null,
-              );
-            });
+          onPointerDown={
+            isReadonly
+              ? undefined
+              : (e) => {
+                  const rotRad = (rotation * Math.PI) / 180;
+                  startPageDrag(editor, e, (_dx, _dy, pt, shift) => {
+                    const vx = pt.x - cx;
+                    const vy = pt.y - cy;
+                    const lx = vx * Math.cos(-rotRad) - vy * Math.sin(-rotRad);
+                    const ly = vx * Math.sin(-rotRad) + vy * Math.cos(-rotRad);
+                    let deg = (Math.atan2(-ly, lx) * 180) / Math.PI;
+                    if (deg < -90) deg = 180;
+                    else if (deg < 0) deg = 0;
+                    deg = shift
+                      ? Math.round(deg / 5) * 5
+                      : Math.round(deg * 10) / 10;
+                    setProtractor((prev) =>
+                      prev ? { ...prev, armAngle: deg } : null,
+                    );
+                  });
+                }
+          }
+          style={{
+            pointerEvents: isReadonly ? "none" : "all",
+            cursor: isReadonly ? undefined : "grab",
           }}
-          style={{ pointerEvents: "all", cursor: "grab" }}
         >
           <line
             x1={r}
@@ -150,22 +171,26 @@ export function Protractor() {
           />
         </g>
 
-        {/* Rotate knob on right baseline */}
-        <RotateHandle
-          x={w + 22}
-          y={h}
-          onPointerDown={(e) => {
-            startPageDrag(editor, e, (_dx, _dy, pt, shift) => {
-              let deg = (Math.atan2(pt.y - cy, pt.x - cx) * 180) / Math.PI;
-              if (shift) deg = Math.round(deg / 15) * 15;
-              setProtractor((prev) =>
-                prev ? { ...prev, rotation: deg } : null,
-              );
-            });
-          }}
-        />
+        {!isReadonly && (
+          <>
+            {/* Rotate knob on right baseline */}
+            <RotateHandle
+              x={w + 22}
+              y={h}
+              onPointerDown={(e) => {
+                startPageDrag(editor, e, (_dx, _dy, pt, shift) => {
+                  let deg = (Math.atan2(pt.y - cy, pt.x - cx) * 180) / Math.PI;
+                  if (shift) deg = Math.round(deg / 15) * 15;
+                  setProtractor((prev) =>
+                    prev ? { ...prev, rotation: deg } : null,
+                  );
+                });
+              }}
+            />
 
-        <CloseBadge x={r} y={-18} onClose={() => setProtractor(null)} />
+            <CloseBadge x={r} y={-18} onClose={() => setProtractor(null)} />
+          </>
+        )}
       </svg>
     </div>
   );

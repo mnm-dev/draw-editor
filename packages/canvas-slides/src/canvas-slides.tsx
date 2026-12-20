@@ -25,7 +25,11 @@ import { FocusModeMenu } from "./components/menus/focus";
 import { MiniMap } from "./components/mini-map";
 import { ContextMenu } from "./components/menus/context";
 import { InFrontOfTheCanvas } from "./components/in-front-of-the-canvas";
-import { InstrumentsProvider } from "./components/instruments/provider";
+import {
+  InstrumentsProvider,
+  InstrumentsStoreBridge,
+} from "./components/instruments/provider";
+import { instrumentSchemaRecords } from "./components/instruments/records";
 import { OnTheCanvas } from "./components/on-the-canvas";
 import { StylePanel } from "./components/style-panel";
 import { TopPanel } from "./components/top-pannel";
@@ -93,6 +97,7 @@ function CanvasSildes({
         persistenceKey={props.persistanceKey}
         tools={tools}
         shapeUtils={shapeUtils}
+        records={instrumentSchemaRecords}
         assetUrls={assetsUrls}
         assets={props.assetStore}
         components={SLIDE_COMPONENTS}
@@ -113,6 +118,7 @@ function CanvasSildes({
         {children}
         <PresentationController />
         <PageCameraController />
+        <InstrumentsStoreBridge />
       </Tldraw>
     </InstrumentsProvider>
   );
