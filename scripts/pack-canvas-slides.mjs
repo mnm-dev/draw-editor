@@ -143,8 +143,9 @@ const manifest = {
   version,
   type: "module",
   repository: {
-    "type": "git",
-    "url": "https://github.com/mnm-dev/draw-editor.git"
+    type: "git",
+    url: "git+https://github.com/mnm-dev/draw-editor.git",
+    directory: "packages/canvas-slides",
   },
   exports: {
     ".": {
