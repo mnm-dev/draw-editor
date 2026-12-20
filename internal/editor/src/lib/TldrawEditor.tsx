@@ -1,5 +1,6 @@
 import { MigrationSequence, Store } from '@draw-editor/store'
 import {
+	CustomRecordInfo,
 	TLShape,
 	TLStore,
 	TLStoreSnapshot,
@@ -85,6 +86,11 @@ export interface TldrawEditorWithoutStoreProps extends TLStoreBaseOptions {
 	 * Additional migrations to use in the store
 	 */
 	migrations?: readonly MigrationSequence[]
+
+	/**
+	 * Custom record type definitions to add to the store schema.
+	 */
+	records?: Record<string, CustomRecordInfo>
 
 	/**
 	 * A starting snapshot of data to pre-populate the store. Do not supply both this and
@@ -407,6 +413,7 @@ function TldrawEditorWithOwnStore(
 		assets,
 		users,
 		migrations,
+		records,
 		themes,
 	} = props
 
@@ -422,6 +429,7 @@ function TldrawEditorWithOwnStore(
 		assets,
 		users,
 		migrations,
+		records,
 		themes,
 	})
 

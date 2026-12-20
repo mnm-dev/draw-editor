@@ -1,32 +1,35 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type Dispatch,
+  type SetStateAction,
+} from "react";
+import { useEditor, type Editor } from "@draw-editor/core";
+import {
+  createInstrumentRecord,
+  instrumentRecordIds,
+  isInstrumentRecord,
+  type CompassState,
+  type InstrumentState,
+  type InstrumentType,
+  type ProtractorState,
+  type RulerState,
+  type SetSquareState,
+  type TLInstrumentRecord,
+} from "./records";
 
-export type RulerState = {
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-  rotation: number;
-};
-export type ProtractorState = {
-  cx: number;
-  cy: number;
-  r: number;
-  rotation: number;
-  armAngle: number;
-};
-export type SetSquareState = {
-  x: number;
-  y: number;
-  w: number;
-  rotation: number;
-  variant: "45-45-90" | "30-60-90";
-};
-export type CompassState = {
-  cx: number;
-  cy: number;
-  radius: number;
-  armAngle: number;
-};
+export type {
+  CompassState,
+  InstrumentType,
+  ProtractorState,
+  RulerState,
+  SetSquareState,
+} from "./records";
+
 export type TempArc = {
   id: string;
   cx: number;
@@ -37,23 +40,46 @@ export type TempArc = {
   releasedAt?: number; // Times
 };
 
-type InstrumentsContextValue = {
+type InstrumentStates = {
   ruler: RulerState | null;
-  setRuler: React.Dispatch<React.SetStateAction<RulerState | null>>;
   protractor: ProtractorState | null;
-  setProtractor: React.Dispatch<React.SetStateAction<ProtractorState | null>>;
   setSquare: SetSquareState | null;
-  setSetSquare: React.Dispatch<React.SetStateAction<SetSquareState | null>>;
   compass: CompassState | null;
-  setCompass: React.Dispatch<React.SetStateAction<CompassState | null>>;
-  tempArcs: TempArc[];
-  setTempArcs: React.Dispatch<React.SetStateAction<TempArc[]>>;
-  toggleInstrument: (
-    type: "ruler" | "protractor" | "set-square" | "compass",
-  ) => void;
 };
 
-export type InstrumentType = "ruler" | "protractor" | "set-square" | "compass";
+type InstrumentsContextValue = InstrumentStates & {
+  setRuler: Dispatch<SetStateAction<RulerState | null>>;
+  setProtractor: Dispatch<SetStateAction<ProtractorState | null>>;
+  setSetSquare: Dispatch<SetStateAction<SetSquareState | null>>;
+  setCompass: Dispatch<SetStateAction<CompassState | null>>;
+  tempArcs: TempArc[];
+  setTempArcs: Dispatch<SetStateAction<TempArc[]>>;
+  toggleInstrument: (type: InstrumentType) => void;
+  attachEditor: (editor: Editor) => () => void;
+};
+
+const EMPTY_STATES: InstrumentStates = {
+  ruler: null,
+  protractor: null,
+  setSquare: null,
+  compass: null,
+};
+
+const DEFAULT_STATES: {
+  [K in InstrumentType]: InstrumentStates[K extends "set-square" ? "setSquare" : K];
+} = {
+  ruler: { x: 660, y: 498, w: 600, h: 84, rotation: 0 },
+  protractor: { cx: 960, cy: 650, r: 220, rotation: 0, armAngle: 45 },
+  "set-square": { x: 760, y: 340, w: 400, rotation: 0, variant: "45-45-90" },
+  compass: { cx: 960, cy: 540, radius: 160, armAngle: -35 },
+};
+
+const STATE_KEY_BY_TYPE = {
+  ruler: "ruler",
+  protractor: "protractor",
+  "set-square": "setSquare",
+  compass: "compass",
+} as const;
 
 export function triggerToggleInstrument(type: InstrumentType) {
   window.dispatchEvent(new CustomEvent("toggle-instrument", { detail: type }));
@@ -61,44 +87,201 @@ export function triggerToggleInstrument(type: InstrumentType) {
 
 const InstrumentsContext = createContext<InstrumentsContextValue | null>(null);
 
+function persistInstrument(
+  editor: Editor,
+  type: InstrumentType,
+  props: InstrumentState | null,
+) {
+  if (editor.getIsReadonly()) return;
+  const id = instrumentRecordIds[type];
+
+  editor.run(
+    () => {
+      if (!props) {
+        if (editor.store.get(id as never)) {
+          editor.store.remove([id as never]);
+        }
+        return;
+      }
+
+      editor.store.put([
+        createInstrumentRecord(type, props) as never,
+      ]);
+    },
+    { history: "ignore" },
+  );
+}
+
 export function InstrumentsProvider({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const [ruler, setRuler] = useState<RulerState | null>(null);
-  const [protractor, setProtractor] = useState<ProtractorState | null>(null);
-  const [setSquare, setSetSquare] = useState<SetSquareState | null>(null);
-  const [compass, setCompass] = useState<CompassState | null>(null);
+  const [states, setStates] = useState<InstrumentStates>(EMPTY_STATES);
+  const statesRef = useRef(states);
+  const editorRef = useRef<Editor | null>(null);
   const [tempArcs, setTempArcs] = useState<TempArc[]>([]);
 
-  const toggleInstrument = (
-    type: "ruler" | "protractor" | "set-square" | "compass",
-  ) => {
-    if (type === "ruler") {
-      setRuler((prev) =>
-        prev ? null : { x: 660, y: 498, w: 600, h: 84, rotation: 0 },
-      );
-    } else if (type === "protractor") {
-      setProtractor((prev) =>
-        prev ? null : { cx: 960, cy: 650, r: 220, rotation: 0, armAngle: 45 },
-      );
-    } else if (type === "set-square") {
-      setSetSquare((prev) =>
-        prev
-          ? null
-          : { x: 760, y: 340, w: 400, rotation: 0, variant: "45-45-90" },
-      );
-    } else if (type === "compass") {
-      setCompass((prev) => {
-        if (prev) {
-          setTempArcs([]);
-          return null;
+  const applyState = useCallback(
+    (type: InstrumentType, props: InstrumentState | null) => {
+      const key = STATE_KEY_BY_TYPE[type];
+      const previous = statesRef.current[key];
+      if (
+        previous &&
+        props &&
+        JSON.stringify(previous) === JSON.stringify(props)
+      ) {
+        return;
+      }
+      if (!previous && !props) return;
+
+      const next = { ...statesRef.current, [key]: props };
+      statesRef.current = next;
+      setStates(next);
+    },
+    [],
+  );
+
+  const applyRecord = useCallback(
+    (record: TLInstrumentRecord | null | undefined, type?: InstrumentType) => {
+      if (!record) {
+        if (type) applyState(type, null);
+        return;
+      }
+      applyState(record.kind, record.props);
+    },
+    [applyState],
+  );
+
+  const setInstrument = useCallback(
+    (
+      type: InstrumentType,
+      action: SetStateAction<InstrumentState | null>,
+    ) => {
+      const editor = editorRef.current;
+      if (editor?.getIsReadonly()) return;
+
+      const key = STATE_KEY_BY_TYPE[type];
+      const previous = statesRef.current[key];
+      const next =
+        typeof action === "function"
+          ? (action as (prev: InstrumentState | null) => InstrumentState | null)(
+              previous,
+            )
+          : action;
+
+      if (next === previous) return;
+
+      const nextStates = { ...statesRef.current, [key]: next };
+      statesRef.current = nextStates;
+      setStates(nextStates);
+
+      if (type === "compass" && next === null) {
+        setTempArcs([]);
+      }
+
+      if (editor) {
+        persistInstrument(editor, type, next);
+      }
+    },
+    [],
+  );
+
+  const setRuler = useCallback<Dispatch<SetStateAction<RulerState | null>>>(
+    (action) =>
+      setInstrument(
+        "ruler",
+        action as unknown as SetStateAction<InstrumentState | null>,
+      ),
+    [setInstrument],
+  );
+  const setProtractor = useCallback<
+    Dispatch<SetStateAction<ProtractorState | null>>
+  >(
+    (action) =>
+      setInstrument(
+        "protractor",
+        action as unknown as SetStateAction<InstrumentState | null>,
+      ),
+    [setInstrument],
+  );
+  const setSetSquare = useCallback<
+    Dispatch<SetStateAction<SetSquareState | null>>
+  >(
+    (action) =>
+      setInstrument(
+        "set-square",
+        action as unknown as SetStateAction<InstrumentState | null>,
+      ),
+    [setInstrument],
+  );
+  const setCompass = useCallback<Dispatch<SetStateAction<CompassState | null>>>(
+    (action) =>
+      setInstrument(
+        "compass",
+        action as unknown as SetStateAction<InstrumentState | null>,
+      ),
+    [setInstrument],
+  );
+
+  const toggleInstrument = useCallback((type: InstrumentType) => {
+    const editor = editorRef.current;
+    if (editor?.getIsReadonly()) return;
+
+    const key = STATE_KEY_BY_TYPE[type];
+    const isActive = statesRef.current[key] !== null;
+    setInstrument(type, isActive ? null : (DEFAULT_STATES[type] as never));
+  }, [setInstrument]);
+
+  const attachEditor = useCallback(
+    (editor: Editor) => {
+      editorRef.current = editor;
+
+      const syncAll = () => {
+        const next: InstrumentStates = { ...EMPTY_STATES };
+        for (const record of editor.store.allRecords()) {
+          const raw: unknown = record;
+          if (!isInstrumentRecord(raw)) continue;
+          const key = STATE_KEY_BY_TYPE[raw.kind];
+          next[key] = raw.props as never;
         }
-        return { cx: 960, cy: 540, radius: 160, armAngle: -35 };
-      });
-    }
-  };
+        statesRef.current = next;
+        setStates(next);
+      };
+
+      const unsubscribe = editor.store.listen(
+        ({ changes }) => {
+          const handleRecord = (record: unknown) => {
+            if (isInstrumentRecord(record)) applyRecord(record);
+          };
+          const handleRemoved = (record: unknown) => {
+            if (isInstrumentRecord(record)) applyState(record.kind, null);
+          };
+
+          for (const record of Object.values(changes.added)) {
+            handleRecord(record);
+          }
+          for (const [, record] of Object.values(changes.updated)) {
+            handleRecord(record);
+          }
+          for (const record of Object.values(changes.removed)) {
+            handleRemoved(record);
+          }
+        },
+        { scope: "document", source: "all" },
+      );
+
+      syncAll();
+
+      return () => {
+        unsubscribe();
+        if (editorRef.current === editor) {
+          editorRef.current = null;
+        }
+      };
+    },
+    [applyRecord, applyState],
+  );
 
   useEffect(() => {
     const handler = (e: Event) => {
@@ -107,27 +290,39 @@ export function InstrumentsProvider({
     };
     window.addEventListener("toggle-instrument", handler);
     return () => window.removeEventListener("toggle-instrument", handler);
-  }, []);
+  }, [toggleInstrument]);
 
   return (
     <InstrumentsContext.Provider
       value={{
-        ruler,
+        ...states,
         setRuler,
-        protractor,
         setProtractor,
-        setSquare,
         setSetSquare,
-        compass,
         setCompass,
         tempArcs,
         setTempArcs,
         toggleInstrument,
+        attachEditor,
       }}
     >
       {children}
     </InstrumentsContext.Provider>
   );
+}
+
+/**
+ * Connects the React instrument state to the tldraw store so instrument state is
+ * included in document snapshots and synced through document-scoped store changes.
+ * Must be rendered inside the Tldraw editor context.
+ */
+export function InstrumentsStoreBridge() {
+  const editor = useEditor();
+  const { attachEditor } = useInstruments();
+
+  useEffect(() => attachEditor(editor), [attachEditor, editor]);
+
+  return null;
 }
 
 export function useInstruments() {

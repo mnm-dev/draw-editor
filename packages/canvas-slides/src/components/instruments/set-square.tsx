@@ -10,6 +10,9 @@ export function SetSquare() {
   const isDarkMode = useValue("isDarkMode", () => editor.user.getIsDarkMode(), [
     editor,
   ]);
+  const isReadonly = useValue("isReadonly", () => editor.getIsReadonly(), [
+    editor,
+  ]);
   const { setSquare, setSetSquare } = useInstruments();
 
   const fg = isDarkMode ? "#f4f4f5" : "#18181b";
@@ -35,27 +38,39 @@ export function SetSquare() {
     >
       <svg width={w} height={h} style={{ overflow: "visible" }}>
         <g
-          onPointerDown={(e) => {
-            const startX = x;
-            const startY = y;
-            startPageDrag(editor, e, (dx, dy) => {
-              setSetSquare((prev) =>
-                prev ? { ...prev, x: startX + dx, y: startY + dy } : null,
-              );
-            });
-          }}
-          onDoubleClick={() =>
-            setSetSquare((prev) =>
-              prev
-                ? {
-                    ...prev,
-                    variant:
-                      prev.variant === "45-45-90" ? "30-60-90" : "45-45-90",
-                  }
-                : null,
-            )
+          onPointerDown={
+            isReadonly
+              ? undefined
+              : (e) => {
+                  const startX = x;
+                  const startY = y;
+                  startPageDrag(editor, e, (dx, dy) => {
+                    setSetSquare((prev) =>
+                      prev ? { ...prev, x: startX + dx, y: startY + dy } : null,
+                    );
+                  });
+                }
           }
-          style={{ pointerEvents: "all", cursor: "move" }}
+          onDoubleClick={
+            isReadonly
+              ? undefined
+              : () =>
+                  setSetSquare((prev) =>
+                    prev
+                      ? {
+                          ...prev,
+                          variant:
+                            prev.variant === "45-45-90"
+                              ? "30-60-90"
+                              : "45-45-90",
+                        }
+                      : null,
+                  )
+          }
+          style={{
+            pointerEvents: isReadonly ? "none" : "all",
+            cursor: isReadonly ? undefined : "move",
+          }}
         >
           <path
             d={`M 0 0 L 0 ${h} L ${w} ${h} Z`}
@@ -110,24 +125,28 @@ export function SetSquare() {
           </text>
         </g>
 
-        <RotateHandle
-          x={w + 22}
-          y={h}
-          onPointerDown={(e) => {
-            const pivotX = x;
-            const pivotY = y + h;
-            startPageDrag(editor, e, (_dx, _dy, pt, shift) => {
-              let deg =
-                (Math.atan2(pt.y - pivotY, pt.x - pivotX) * 180) / Math.PI;
-              if (shift) deg = Math.round(deg / 15) * 15;
-              setSetSquare((prev) =>
-                prev ? { ...prev, rotation: deg } : null,
-              );
-            });
-          }}
-        />
+        {!isReadonly && (
+          <>
+            <RotateHandle
+              x={w + 22}
+              y={h}
+              onPointerDown={(e) => {
+                const pivotX = x;
+                const pivotY = y + h;
+                startPageDrag(editor, e, (_dx, _dy, pt, shift) => {
+                  let deg =
+                    (Math.atan2(pt.y - pivotY, pt.x - pivotX) * 180) / Math.PI;
+                  if (shift) deg = Math.round(deg / 15) * 15;
+                  setSetSquare((prev) =>
+                    prev ? { ...prev, rotation: deg } : null,
+                  );
+                });
+              }}
+            />
 
-        <CloseBadge x={16} y={24} onClose={() => setSetSquare(null)} />
+            <CloseBadge x={16} y={24} onClose={() => setSetSquare(null)} />
+          </>
+        )}
       </svg>
     </div>
   );

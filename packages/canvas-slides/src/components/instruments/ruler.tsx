@@ -10,6 +10,9 @@ export function Ruler() {
   const isDarkMode = useValue("isDarkMode", () => editor.user.getIsDarkMode(), [
     editor,
   ]);
+  const isReadonly = useValue("isReadonly", () => editor.getIsReadonly(), [
+    editor,
+  ]);
   const { ruler, setRuler } = useInstruments();
   const fg = isDarkMode ? "#f4f4f5" : "#18181b";
   const muted = isDarkMode ? "#a1a1aa" : "#52525b";
@@ -33,16 +36,23 @@ export function Ruler() {
     >
       <svg width={w} height={h} style={{ overflow: "visible" }}>
         <g
-          onPointerDown={(e) => {
-            const startX = x;
-            const startY = y;
-            startPageDrag(editor, e, (dx, dy) => {
-              setRuler((prev) =>
-                prev ? { ...prev, x: startX + dx, y: startY + dy } : null,
-              );
-            });
+          onPointerDown={
+            isReadonly
+              ? undefined
+              : (e) => {
+                  const startX = x;
+                  const startY = y;
+                  startPageDrag(editor, e, (dx, dy) => {
+                    setRuler((prev) =>
+                      prev ? { ...prev, x: startX + dx, y: startY + dy } : null,
+                    );
+                  });
+                }
+          }
+          style={{
+            pointerEvents: isReadonly ? "none" : "all",
+            cursor: isReadonly ? undefined : "move",
           }}
-          style={{ pointerEvents: "all", cursor: "move" }}
         >
           <rect
             width={w}
@@ -100,51 +110,57 @@ export function Ruler() {
           </text>
         </g>
 
-        {/* Resize width handle on right edge */}
-        <g
-          onPointerDown={(e) => {
-            const startW = w;
-            const rad = (rotation * Math.PI) / 180;
-            startPageDrag(editor, e, (dx, dy) => {
-              const along = dx * Math.cos(rad) + dy * Math.sin(rad);
-              setRuler((prev) =>
-                prev
-                  ? {
-                      ...prev,
-                      w: Math.max(200, Math.min(1600, startW + along)),
-                    }
-                  : null,
-              );
-            });
-          }}
-          style={{ pointerEvents: "all", cursor: "ew-resize" }}
-        >
-          <rect
-            x={w - 8}
-            y={h / 2 - 14}
-            width={16}
-            height={28}
-            rx={4}
-            fill="#10b981"
-            stroke="#ffffff"
-            strokeWidth={1.5}
-          />
-        </g>
+        {!isReadonly && (
+          <>
+            {/* Resize width handle on right edge */}
+            <g
+              onPointerDown={(e) => {
+                const startW = w;
+                const rad = (rotation * Math.PI) / 180;
+                startPageDrag(editor, e, (dx, dy) => {
+                  const along = dx * Math.cos(rad) + dy * Math.sin(rad);
+                  setRuler((prev) =>
+                    prev
+                      ? {
+                          ...prev,
+                          w: Math.max(200, Math.min(1600, startW + along)),
+                        }
+                      : null,
+                  );
+                });
+              }}
+              style={{ pointerEvents: "all", cursor: "ew-resize" }}
+            >
+              <rect
+                x={w - 8}
+                y={h / 2 - 14}
+                width={16}
+                height={28}
+                rx={4}
+                fill="#10b981"
+                stroke="#ffffff"
+                strokeWidth={1.5}
+              />
+            </g>
 
-        {/* Rotate knob */}
-        <RotateHandle
-          x={w / 2}
-          y={-22}
-          onPointerDown={(e) => {
-            startPageDrag(editor, e, (_dx, _dy, pt, shift) => {
-              let deg = (Math.atan2(pt.y - y, pt.x - x) * 180) / Math.PI;
-              if (shift) deg = Math.round(deg / 15) * 15;
-              setRuler((prev) => (prev ? { ...prev, rotation: deg } : null));
-            });
-          }}
-        />
+            {/* Rotate knob */}
+            <RotateHandle
+              x={w / 2}
+              y={-22}
+              onPointerDown={(e) => {
+                startPageDrag(editor, e, (_dx, _dy, pt, shift) => {
+                  let deg = (Math.atan2(pt.y - y, pt.x - x) * 180) / Math.PI;
+                  if (shift) deg = Math.round(deg / 15) * 15;
+                  setRuler((prev) =>
+                    prev ? { ...prev, rotation: deg } : null,
+                  );
+                });
+              }}
+            />
 
-        <CloseBadge x={w - 16} y={16} onClose={() => setRuler(null)} />
+            <CloseBadge x={w - 16} y={16} onClose={() => setRuler(null)} />
+          </>
+        )}
       </svg>
     </div>
   );
