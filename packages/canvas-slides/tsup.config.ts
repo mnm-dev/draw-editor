@@ -10,10 +10,8 @@ export default defineConfig({
   splitting: false,
   banner: { js: '"use client";' },
   noExternal: [/^@draw-editor\//],
+  skipNodeModulesBundle: true,
   dts: false,
-  esbuildOptions: (options) => {
-    options.packages = "external";
-  },
   loader: {
     ".png": "dataurl",
     ".woff2": "file",

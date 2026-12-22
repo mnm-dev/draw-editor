@@ -122,12 +122,17 @@ function visit(name) {
   if (!dir) throw new Error(`No workspace package named ${name}`);
 
   const pkg = readPackage(dir);
+  // Internal packages declare their @draw-editor/* siblings in devDependencies
+  // because those are bundled into the published artifact; follow both maps so
+  // third-party packages imported by the bundled code are declared as dependencies.
+  for (const dep of Object.keys({
+    ...pkg.devDependencies,
+    ...pkg.dependencies,
+  })) {
+    if (dep.startsWith("@draw-editor/")) visit(dep);
+  }
   for (const [dep, range] of Object.entries(pkg.dependencies ?? {})) {
-    if (dep.startsWith("@draw-editor/")) {
-      visit(dep);
-    } else {
-      dependencies[dep] ??= range;
-    }
+    if (!dep.startsWith("@draw-editor/")) dependencies[dep] ??= range;
   }
 }
 

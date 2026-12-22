@@ -7,6 +7,8 @@ import {
   TldrawUiPopoverTrigger,
   useTranslation,
   TldrawUiMenuToolItem,
+  useEditor,
+  useValue,
 } from "@draw-editor/core";
 import { useInstruments } from "../instruments/provider";
 
@@ -21,6 +23,10 @@ export function GeometryToolbarGroup() {
   const msg = useTranslation();
 
   const { ruler, protractor, setSquare, compass } = useInstruments();
+  const editor = useEditor();
+  const isReadonly = useValue("isReadonly", () => editor.getIsReadonly(), [
+    editor,
+  ]);
 
   const activeMap = {
     ruler: Boolean(ruler),
@@ -28,6 +34,7 @@ export function GeometryToolbarGroup() {
     "set-square": Boolean(setSquare),
     compass: Boolean(compass),
   };
+  if (isReadonly) return null;
 
   return (
     <TldrawUiMenuGroup id="geo">
