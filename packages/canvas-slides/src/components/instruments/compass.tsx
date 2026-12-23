@@ -9,6 +9,7 @@ import { PX_PER_CM } from "../../constants";
 import { CloseBadge } from "./close-badge";
 import { useInstruments } from "./provider";
 import { startPageDrag } from "../../utilities/start-drag";
+import { useConfig } from "../../config";
 
 export function Compass() {
   const editor = useEditor();
@@ -18,6 +19,7 @@ export function Compass() {
   const isReadonly = useValue("isReadonly", () => editor.getIsReadonly(), [
     editor,
   ]);
+  const { showInstrumentsOnReadonly } = useConfig();
   const { compass, setCompass, setTempArcs } = useInstruments();
 
   const fg = isDarkMode ? "#f4f4f5" : "#18181b";
@@ -32,6 +34,8 @@ export function Compass() {
   const collarY = cy + radius * 0.55 * Math.sin(rad);
   const apexX = (cx + px) / 2;
   const apexY = Math.min(cy, py) - Math.max(85, radius * 0.65);
+
+  if (isReadonly && !showInstrumentsOnReadonly) return null;
 
   return (
     <svg

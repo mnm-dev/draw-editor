@@ -4,6 +4,7 @@ import { startPageDrag } from "../../utilities/start-drag";
 import { PX_PER_CM, PX_PER_MM } from "../../constants";
 import { RotateHandle } from "./rotate-handler";
 import { CloseBadge } from "./close-badge";
+import { useConfig } from "../../config";
 
 export function Ruler() {
   const editor = useEditor();
@@ -13,6 +14,8 @@ export function Ruler() {
   const isReadonly = useValue("isReadonly", () => editor.getIsReadonly(), [
     editor,
   ]);
+
+  const { showInstrumentsOnReadonly } = useConfig();
   const { ruler, setRuler } = useInstruments();
   const fg = isDarkMode ? "#f4f4f5" : "#18181b";
   const muted = isDarkMode ? "#a1a1aa" : "#52525b";
@@ -22,6 +25,7 @@ export function Ruler() {
   const totalMm = Math.floor(w / PX_PER_MM);
   const cmFontSize = Math.max(11, Math.min(20, h * 0.16));
   const cmTickH = h * 0.3;
+  if (isReadonly && !showInstrumentsOnReadonly) return null;
 
   return (
     <div

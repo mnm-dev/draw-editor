@@ -1,6 +1,5 @@
 "use client";
 import { Button } from "@/components/ui/button";
-import { useEditor } from "@mnm-dev/canvas-slides";
 
 import Image from "next/image";
 import { useState } from "react";
@@ -68,7 +67,6 @@ interface EditorTopBarProps {
 }
 
 export function EditorTopBar({ user, onSave }: EditorTopBarProps) {
-  const editor = useEditor();
   const [isSaving, setIsSaving] = useState(false);
   const [savedAt, setSavedAt] = useState<Date | null>(null);
 
@@ -77,8 +75,8 @@ export function EditorTopBar({ user, onSave }: EditorTopBarProps) {
     setIsSaving(true);
     try {
       // Stringify on the client to avoid Next.js Server Action null-prototype serialization issues
-      const { document } = editor.getSnapshot();
-      await onSave(JSON.stringify(document));
+
+      await onSave(JSON.stringify("{}"));
       setSavedAt(new Date());
     } finally {
       setIsSaving(false);

@@ -7,6 +7,8 @@ import {
 
 export interface ConfigContextType {
   allowGeneratePDF?: boolean;
+  allowPresentSlides?: boolean;
+  showInstrumentsOnReadonly?: boolean;
   topPannelComponent?: ComponentType;
 }
 

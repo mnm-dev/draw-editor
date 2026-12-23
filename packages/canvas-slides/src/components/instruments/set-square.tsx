@@ -4,6 +4,7 @@ import { CloseBadge } from "./close-badge";
 import { useInstruments } from "./provider";
 import { RotateHandle } from "./rotate-handler";
 import { PX_PER_MM } from "../../constants";
+import { useConfig } from "../../config";
 
 export function SetSquare() {
   const editor = useEditor();
@@ -13,6 +14,7 @@ export function SetSquare() {
   const isReadonly = useValue("isReadonly", () => editor.getIsReadonly(), [
     editor,
   ]);
+  const { showInstrumentsOnReadonly } = useConfig();
   const { setSquare, setSetSquare } = useInstruments();
 
   const fg = isDarkMode ? "#f4f4f5" : "#18181b";
@@ -24,6 +26,7 @@ export function SetSquare() {
   const h = variant === "45-45-90" ? w : Math.round(w * Math.sqrt(3));
   const cmTick = Math.max(14, w * 0.045);
   const fontSize = Math.max(11, Math.min(18, w * 0.032));
+  if (isReadonly && !showInstrumentsOnReadonly) return null;
 
   return (
     <div

@@ -174,6 +174,16 @@ writeFileSync(
   JSON.stringify(manifest, null, 2) + "\n",
 );
 
+const bundledJs = readFileSync(join(publishDir, "index.js"), "utf8");
+const leaked = bundledJs.match(
+  /(?:import|export)\s*(?:[^;'"]*from\s*)?\(?\s*['"]@draw-editor\/[^'"]+['"]/g,
+);
+if (leaked) {
+  throw new Error(
+    `dist/index.js still contains external @draw-editor imports:\n${[...new Set(leaked)].join("\n")}`,
+  );
+}
+
 const packed = spawnSync("pnpm", ["pack", "--pack-destination", ".."], {
   cwd: publishDir,
   stdio: "inherit",

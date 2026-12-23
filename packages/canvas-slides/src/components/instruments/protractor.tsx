@@ -3,6 +3,7 @@ import { RotateHandle } from "./rotate-handler";
 import { startPageDrag } from "../../utilities/start-drag";
 import { useInstruments } from "./provider";
 import { useEditor, useValue } from "@draw-editor/core";
+import { useConfig } from "../../config";
 
 export function Protractor() {
   const editor = useEditor();
@@ -12,6 +13,8 @@ export function Protractor() {
   const isReadonly = useValue("isReadonly", () => editor.getIsReadonly(), [
     editor,
   ]);
+
+  const { showInstrumentsOnReadonly } = useConfig();
   const { protractor, setProtractor } = useInstruments();
   if (!protractor) return null;
   const { cx, cy, r, rotation, armAngle } = protractor;
@@ -24,7 +27,7 @@ export function Protractor() {
 
   const fg = isDarkMode ? "#f4f4f5" : "#18181b";
   const muted = isDarkMode ? "#a1a1aa" : "#52525b";
-
+  if (isReadonly && !showInstrumentsOnReadonly) return null;
   return (
     <div
       style={{

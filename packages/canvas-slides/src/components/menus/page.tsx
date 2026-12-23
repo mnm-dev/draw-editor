@@ -16,7 +16,7 @@ import { useConfig } from "../../config";
 
 export function PageMenu() {
   const editor = useEditor();
-  const { allowGeneratePDF } = useConfig();
+  const { allowGeneratePDF, allowPresentSlides } = useConfig();
   const pages = useValue("pages", () => editor.getPages(), [editor]);
   const currentPageId = useValue(
     "currentPageId",
@@ -234,15 +234,17 @@ export function PageMenu() {
           <TldrawUiButtonIcon icon="pdf" />
         </TldrawUiButton>
       )}
-      <TldrawUiButton
-        type="normal"
-        title="Present slideshow"
-        onClick={() => {
-          editor.updateInstanceState({ isFocusMode: true });
-        }}
-      >
-        <TldrawUiButtonIcon icon="play" />
-      </TldrawUiButton>
+      {allowPresentSlides && (
+        <TldrawUiButton
+          type="normal"
+          title="Present slideshow"
+          onClick={() => {
+            editor.updateInstanceState({ isFocusMode: true });
+          }}
+        >
+          <TldrawUiButtonIcon icon="play" />
+        </TldrawUiButton>
+      )}
     </div>
   );
 }

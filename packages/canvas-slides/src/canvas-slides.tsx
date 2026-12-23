@@ -97,6 +97,7 @@ function CanvasSildes({
         persistenceKey={props.persistanceKey}
         tools={tools}
         shapeUtils={shapeUtils}
+        //@ts-expect-error not sure about this
         records={instrumentSchemaRecords}
         assetUrls={assetsUrls}
         assets={props.assetStore}

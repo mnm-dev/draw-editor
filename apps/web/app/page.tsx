@@ -6,13 +6,18 @@ export default function Home() {
   return (
     <main className="relative  h-screen w-full ">
       <Editor
+        persistanceKey="1234567"
         brand={{
           icon: Icon,
           watermark: Watermark,
           logo: Logo,
         }}
+        readOnly
         config={{
           topPannelComponent: TopPanel,
+          allowGeneratePDF: false,
+          allowPresentSlides: false,
+          showInstrumentsOnReadonly: false,
         }}
       />
     </main>
