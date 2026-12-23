@@ -12,7 +12,6 @@ export default function Home() {
           watermark: Watermark,
           logo: Logo,
         }}
-        readOnly
         config={{
           topPannelComponent: TopPanel,
           allowGeneratePDF: false,

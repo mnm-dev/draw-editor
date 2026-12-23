@@ -1,4 +1,5 @@
 import {
+  CustomRecordInfo,
   DEFAULT_SUPPORTED_IMAGE_TYPES,
   DEFAULT_SUPPORT_VIDEO_TYPES,
   TLEditorComponents,
@@ -123,7 +124,12 @@ export interface TldrawBaseProps
 }
 
 /** @public */
-export type TldrawProps = TldrawBaseProps & TldrawEditorStoreProps;
+export type TldrawProps = TldrawBaseProps &
+  TldrawEditorStoreProps & {
+    records: {
+      [key: string]: CustomRecordInfo;
+    };
+  };
 
 const allDefaultTools = [...defaultTools, ...defaultShapeTools];
 
