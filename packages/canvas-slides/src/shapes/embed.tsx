@@ -269,15 +269,11 @@ function KahootModeratorEmbed({
   const isHoveringWhileEditingSameShape = useValue(
     "is hovering",
     () => {
-      const { editingShapeId, hoveredShapeId } =
-        editor.getCurrentPageState();
+      const { editingShapeId, hoveredShapeId } = editor.getCurrentPageState();
 
       if (editingShapeId && hoveredShapeId !== editingShapeId) {
         const editingShape = editor.getShape(editingShapeId);
-        if (
-          editingShape &&
-          editor.isShapeOfType(editingShape, "embed")
-        ) {
+        if (editingShape && editor.isShapeOfType(editingShape, "embed")) {
           return true;
         }
       }
@@ -371,7 +367,7 @@ function KahootModeratorEmbed({
             top: 8,
             left: 8,
             right: 8,
-            zIndex: 3,
+            zIndex: 9999,
             display: "flex",
             flexWrap: "wrap",
             alignItems: "center",
@@ -561,11 +557,9 @@ function KahootEmbedView({
 }) {
   const editor = util.editor;
   const svgExport = useSvgExportContext();
-  const isReadonly = useValue(
-    "isReadonly",
-    () => editor.getIsReadonly(),
-    [editor],
-  );
+  const isReadonly = useValue("isReadonly", () => editor.getIsReadonly(), [
+    editor,
+  ]);
   const link = parseKahootUrl(shape.props.url);
 
   if (svgExport) {

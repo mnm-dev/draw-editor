@@ -13,7 +13,6 @@ import {
 } from "@draw-editor/core";
 import { exportSlidesToPdf } from "../../utilities/export-pdf";
 import { useConfig } from "../../config";
-import { KahootMenu } from "../kahoot/kahoot-menu";
 import { SlideBackgroundMenu } from "../slide/background-menu";
 import {
   resolveSlideBackground,
@@ -242,7 +241,6 @@ export function PageMenu() {
             <TldrawUiButtonIcon icon="slide-add" />
           </TldrawUiButton>
           <SlideBackgroundMenu />
-          <KahootMenu />
         </>
       )}
       {allowGeneratePDF && (
