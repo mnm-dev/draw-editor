@@ -5,11 +5,15 @@ import {
   useContext,
 } from "react";
 
+export type SlideBackgroundStyle = "plain" | "grid";
+
 export interface ConfigContextType {
   allowGeneratePDF?: boolean;
   allowPresentSlides?: boolean;
   showInstrumentsOnReadonly?: boolean;
   topPannelComponent?: ComponentType;
+  /** Background style for every slide. Defaults to "plain". */
+  slideBackground?: SlideBackgroundStyle;
 }
 
 const ConfigContext = createContext<ConfigContextType | null>(null);

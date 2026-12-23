@@ -84,7 +84,7 @@ For realtime collaboration, relay document-scoped `onChange` diffs (or persist `
 | `maxPages` | `number` | Maximum number of slides/pages. |
 | `fallback` | `ReactNode` | Suspense fallback while the editor loads. |
 | `brand` | `{ icon?, logo?, watermark? }` | Custom brand components. |
-| `config` | `{ allowGeneratePDF?, topPannelComponent? }` | Optional editor UI configuration. |
+| `config` | `{ allowGeneratePDF?, allowPresentSlides?, showInstrumentsOnReadonly?, topPannelComponent?, slideBackground? }` | Optional editor UI configuration. Set `slideBackground: "grid"` to display grid lines on every slide. |
 
 ## Exports
 

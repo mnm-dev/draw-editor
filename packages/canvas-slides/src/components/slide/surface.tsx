@@ -1,6 +1,27 @@
 import { useEditor, useValue } from "@draw-editor/core";
 import { PAGE_BOUNDS } from "../../constants";
 import { useBrand } from "../../assets/brand";
+import { useConfig } from "../../config";
+
+const SLIDE_GRID_SIZE = 40;
+
+function GridBackground({ isDarkMode }: { isDarkMode: boolean }) {
+  const lineColor = isDarkMode
+    ? "rgba(255, 255, 255, 0.14)"
+    : "rgba(0, 0, 0, 0.10)";
+
+  return (
+    <div
+      style={{
+        position: "absolute",
+        inset: 0,
+        pointerEvents: "none",
+        backgroundImage: `linear-gradient(to right, ${lineColor} 1px, transparent 1px), linear-gradient(to bottom, ${lineColor} 1px, transparent 1px)`,
+        backgroundSize: `${SLIDE_GRID_SIZE}px ${SLIDE_GRID_SIZE}px`,
+      }}
+    />
+  );
+}
 
 function Icon() {
   const { icon: BrandIcon } = useBrand();
@@ -40,6 +61,7 @@ function Watermark() {
 
 export function SlideSurface() {
   const editor = useEditor();
+  const { slideBackground } = useConfig();
   const isDarkMode = useValue("isDarkMode", () => editor.user.getIsDarkMode(), [
     editor,
   ]);
@@ -62,9 +84,13 @@ export function SlideSurface() {
             ? "0 8px 30px rgba(0, 0, 0, 0.45)"
             : "0 8px 30px rgba(0, 0, 0, 0.12)",
         borderRadius: 4,
+        overflow: "hidden",
         pointerEvents: "none",
       }}
     >
+      {slideBackground === "grid" && (
+        <GridBackground isDarkMode={isDarkMode} />
+      )}
       <Icon />
       <Watermark />
     </div>
