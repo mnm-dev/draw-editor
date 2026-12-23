@@ -13,10 +13,19 @@ import {
 } from "@draw-editor/core";
 import { exportSlidesToPdf } from "../../utilities/export-pdf";
 import { useConfig } from "../../config";
+import { SlideBackgroundMenu } from "../slide/background-menu";
+import {
+  resolveSlideBackground,
+  SLIDE_BACKGROUND_META_KEY,
+} from "../../utilities/slide-background";
 
 export function PageMenu() {
   const editor = useEditor();
-  const { allowGeneratePDF, allowPresentSlides } = useConfig();
+  const {
+    allowGeneratePDF,
+    allowPresentSlides,
+    slideBackground: defaultBackground,
+  } = useConfig();
   const pages = useValue("pages", () => editor.getPages(), [editor]);
   const currentPageId = useValue(
     "currentPageId",
@@ -50,7 +59,15 @@ export function PageMenu() {
 
   const addSlide = () => {
     const id = PageRecordType.createId();
-    editor.createPage({ id, name: `Slide ${pages.length + 1}` });
+    const background = resolveSlideBackground(
+      editor.getCurrentPage(),
+      defaultBackground,
+    );
+    editor.createPage({
+      id,
+      name: `Slide ${pages.length + 1}`,
+      meta: { [SLIDE_BACKGROUND_META_KEY]: background },
+    });
     editor.setCurrentPage(id);
   };
 
@@ -219,16 +236,21 @@ export function PageMenu() {
         </TldrawUiPopoverContent>
       </TldrawUiPopover>
       {!isReadonly && (
-        <TldrawUiButton type="icon" title="Add new slide" onClick={addSlide}>
-          <TldrawUiButtonIcon icon="slide-add" />
-        </TldrawUiButton>
+        <>
+          <TldrawUiButton type="icon" title="Add new slide" onClick={addSlide}>
+            <TldrawUiButtonIcon icon="slide-add" />
+          </TldrawUiButton>
+          <SlideBackgroundMenu />
+        </>
       )}
       {allowGeneratePDF && (
         <TldrawUiButton
           type="normal"
           title="PDF version"
           onClick={() => {
-            exportSlidesToPdf(editor);
+            exportSlidesToPdf(editor, {
+              defaultBackground,
+            });
           }}
         >
           <TldrawUiButtonIcon icon="pdf" />

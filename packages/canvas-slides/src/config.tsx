@@ -5,14 +5,16 @@ import {
   useContext,
 } from "react";
 
-export type SlideBackgroundStyle = "plain" | "grid";
+import type { SlideBackgroundStyle } from "./utilities/slide-background";
+
+export type { SlideBackgroundStyle };
 
 export interface ConfigContextType {
   allowGeneratePDF?: boolean;
   allowPresentSlides?: boolean;
   showInstrumentsOnReadonly?: boolean;
   topPannelComponent?: ComponentType;
-  /** Background style for every slide. Defaults to "plain". */
+  /** Default background style for slides without an explicit selection. Defaults to "plain". */
   slideBackground?: SlideBackgroundStyle;
 }
 

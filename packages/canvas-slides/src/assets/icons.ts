@@ -50,6 +50,14 @@ export const svgs = {
         <path d="M1.5 14.5A1.5 1.5 0 0 1 0 13V6a1.5 1.5 0 0 1 1.5-1.5h13A1.5 1.5 0 0 1 16 6v7a1.5 1.5 0 0 1-1.5 1.5zm13-1a.5.5 0 0 0 .5-.5V6a.5.5 0 0 0-.5-.5h-13A.5.5 0 0 0 1 6v7a.5.5 0 0 0 .5.5z" />
       </g>
     </svg>`,
+  "slide-background": `
+    <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 20 20">
+      <path d="M0 0h20v20H0z" fill="none" />
+      <g fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="2.5" y="3.5" width="15" height="13" rx="2" />
+        <path d="M2.5 8.1h15M2.5 12.7h15M7.8 3.5v13M13.1 3.5v13" />
+      </g>
+    </svg>`,
   "slide-add": `
     <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 20 20">
       <path d="M0 0h20v20H0z" fill="none" />

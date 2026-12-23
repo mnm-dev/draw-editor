@@ -84,7 +84,7 @@ For realtime collaboration, relay document-scoped `onChange` diffs (or persist `
 | `maxPages` | `number` | Maximum number of slides/pages. |
 | `fallback` | `ReactNode` | Suspense fallback while the editor loads. |
 | `brand` | `{ icon?, logo?, watermark? }` | Custom brand components. |
-| `config` | `{ allowGeneratePDF?, allowPresentSlides?, showInstrumentsOnReadonly?, topPannelComponent?, slideBackground? }` | Optional editor UI configuration. Set `slideBackground: "grid"` to display grid lines on every slide. |
+| `config` | `{ allowGeneratePDF?, allowPresentSlides?, showInstrumentsOnReadonly?, topPannelComponent?, slideBackground? }` | Optional editor UI configuration. `slideBackground` sets the default slide background (`"plain"`, `"ruled"`, `"grid"`, `"columns"`, `"dots"`). Users can also change the background per slide from the slide background menu next to the add-slide button. |
 
 ## Exports
 

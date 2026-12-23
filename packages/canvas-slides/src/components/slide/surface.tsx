@@ -2,26 +2,8 @@ import { useEditor, useValue } from "@draw-editor/core";
 import { PAGE_BOUNDS } from "../../constants";
 import { useBrand } from "../../assets/brand";
 import { useConfig } from "../../config";
-
-const SLIDE_GRID_SIZE = 40;
-
-function GridBackground({ isDarkMode }: { isDarkMode: boolean }) {
-  const lineColor = isDarkMode
-    ? "rgba(255, 255, 255, 0.14)"
-    : "rgba(0, 0, 0, 0.10)";
-
-  return (
-    <div
-      style={{
-        position: "absolute",
-        inset: 0,
-        pointerEvents: "none",
-        backgroundImage: `linear-gradient(to right, ${lineColor} 1px, transparent 1px), linear-gradient(to bottom, ${lineColor} 1px, transparent 1px)`,
-        backgroundSize: `${SLIDE_GRID_SIZE}px ${SLIDE_GRID_SIZE}px`,
-      }}
-    />
-  );
-}
+import { resolveSlideBackground } from "../../utilities/slide-background";
+import { SlideBackgroundPattern } from "./backgrounds";
 
 function Icon() {
   const { icon: BrandIcon } = useBrand();
@@ -61,10 +43,16 @@ function Watermark() {
 
 export function SlideSurface() {
   const editor = useEditor();
-  const { slideBackground } = useConfig();
+  const { slideBackground: defaultBackground } = useConfig();
   const isDarkMode = useValue("isDarkMode", () => editor.user.getIsDarkMode(), [
     editor,
   ]);
+  const currentPage = useValue(
+    "currentPage",
+    () => editor.getCurrentPage(),
+    [editor],
+  );
+  const slideBackground = resolveSlideBackground(currentPage, defaultBackground);
   const isFocusMode = useValue(
     "isFocusMode",
     () => editor.getInstanceState().isFocusMode,
@@ -88,9 +76,10 @@ export function SlideSurface() {
         pointerEvents: "none",
       }}
     >
-      {slideBackground === "grid" && (
-        <GridBackground isDarkMode={isDarkMode} />
-      )}
+      <SlideBackgroundPattern
+        style={slideBackground}
+        isDarkMode={isDarkMode}
+      />
       <Icon />
       <Watermark />
     </div>

@@ -6,6 +6,10 @@ export type {
   ConfigContextType,
   SlideBackgroundStyle,
 } from "./config";
+export {
+  SLIDE_BACKGROUND_STYLES,
+  type SlideBackgroundStyle as SlideBackgroundType,
+} from "./utilities/slide-background";
 export type {
   TLAsset,
   TLStoreSnapshot,
