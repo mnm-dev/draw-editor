@@ -67,6 +67,12 @@ export function Board({
 }
 ```
 
+### Kahoot challenges
+
+Kahoot join links and self-paced challenge links are supported out of the box. Paste a link such as `https://kahoot.it/?pin=544589&refer_method=link` directly onto a slide, use the Kahoot button next to the slide background button, or choose **Insert embed…** from the menu and pick **Kahoot!**. In the Kahoot popover you can also enter just the numeric game PIN.
+
+Kahoot embeds render inside the slide with an **Open in Kahoot ↗** action as a fallback if a browser blocks in-page play. Kahoot embeds are shown as a branded placeholder card in PDF exports.
+
 For realtime collaboration, relay document-scoped `onChange` diffs (or persist `editor.getSnapshot().document` and load it through `snapshot`). Geometry instrument state is stored in document-scoped custom records, so it is included in snapshots and document changes automatically.
 
 ## Props

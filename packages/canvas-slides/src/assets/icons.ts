@@ -58,6 +58,23 @@ export const svgs = {
         <path d="M2.5 8.1h15M2.5 12.7h15M7.8 3.5v13M13.1 3.5v13" />
       </g>
     </svg>`,
+  kahoot: `
+    <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 20 20">
+      <path d="M0 0h20v20H0z" fill="none" />
+      <g fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="2.5" y="3.5" width="15" height="13" rx="3" />
+        <path d="M7.4 7.5a2.65 2.65 0 1 1 3.88 2.34c-.82.43-1.28 1.06-1.28 1.94" />
+        <circle cx="10" cy="13.4" r=".75" fill="currentColor" stroke="none" />
+      </g>
+    </svg>`,
+  "kahoot-brand": `
+    <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 20 20">
+      <rect x="1.5" y="1.5" width="17" height="17" rx="5" fill="#46178f" />
+      <g fill="none" stroke="#ffffff" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M7.4 7.5a2.65 2.65 0 1 1 3.88 2.34c-.82.43-1.28 1.06-1.28 1.94" />
+        <circle cx="10" cy="13.4" r=".75" fill="#ffffff" stroke="none" />
+      </g>
+    </svg>`,
   "slide-add": `
     <svg xmlns="http://www.w3.org/2000/svg" width="1em" height="1em" viewBox="0 0 20 20">
       <path d="M0 0h20v20H0z" fill="none" />

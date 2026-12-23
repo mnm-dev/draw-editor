@@ -13,3 +13,12 @@
   font-size: 18px !important;
   font-weight: 600;
 }
+.tl-kahoot-embed__open {
+  transition:
+    background-color 120ms ease,
+    transform 120ms ease;
+}
+.tl-kahoot-embed__open:hover {
+  background-color: rgba(18, 10, 35, 0.9);
+  transform: translateY(-1px);
+}
