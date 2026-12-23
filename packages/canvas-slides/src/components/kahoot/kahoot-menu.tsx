@@ -177,8 +177,9 @@ export function KahootMenu() {
               color: "var(--tl-color-text-3)",
             }}
           >
-            You can also paste a Kahoot link directly onto the slide. Use
-            “Open in Kahoot” on the embed if your browser blocks in-page play.
+            You can also paste a Kahoot link directly onto the slide. Live game
+            PINs change every session — use a self-paced challenge link for
+            reusable slides, or select an embed to update its PIN in place.
           </div>
 
           <div

@@ -3,19 +3,29 @@ import { icons } from "../assets/icons";
 
 export const KAHOOT_EMBED_TYPE = "kahoot";
 export const KAHOOT_BACKGROUND = "#46178f";
+export const KAHOOT_HOST_URL = "https://create.kahoot.it/";
 
 const KAHOOT_HOSTNAME = "kahoot.it";
 const KAHOOT_PIN_RE = /^\d{4,10}$/;
 const KAHOOT_CHALLENGE_PATH_RE = /^\/(?:solo|challenge)\/(\d{4,12})\/?$/;
 
-export interface KahootLink {
-  /** Canonical Kahoot URL stored on the embed shape. */
-  url: string;
-  /** URL loaded inside the iframe. */
-  embedUrl: string;
-  /** Game PIN or challenge ID when one can be extracted from the URL. */
-  pin?: string;
-}
+export type KahootLink =
+  | {
+      kind: "join";
+      /** Canonical Kahoot URL stored on the embed shape. */
+      url: string;
+      /** URL loaded inside the iframe. */
+      embedUrl: string;
+      pin: string;
+    }
+  | {
+      kind: "challenge";
+      /** Canonical Kahoot URL stored on the embed shape. */
+      url: string;
+      /** URL loaded inside the iframe. */
+      embedUrl: string;
+      challengeId: string;
+    };
 
 function isKahootHostname(hostname: string) {
   return hostname.toLowerCase().replace(/^www\./, "") === KAHOOT_HOSTNAME;
@@ -23,7 +33,7 @@ function isKahootHostname(hostname: string) {
 
 function createPinLink(pin: string): KahootLink {
   const url = `https://${KAHOOT_HOSTNAME}/?pin=${pin}`;
-  return { url, embedUrl: url, pin };
+  return { kind: "join", url, embedUrl: url, pin };
 }
 
 /**
@@ -63,7 +73,12 @@ export function parseKahootUrl(input: string): KahootLink | undefined {
     normalized.password = "";
     normalized.port = "";
     const url = normalized.href;
-    return { url, embedUrl: url, pin: pathMatch[1] };
+    return {
+      kind: "challenge",
+      url,
+      embedUrl: url,
+      challengeId: pathMatch[1],
+    };
   }
 
   return;

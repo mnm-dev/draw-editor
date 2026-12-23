@@ -71,7 +71,10 @@ export function Board({
 
 Kahoot join links and self-paced challenge links are supported out of the box. Paste a link such as `https://kahoot.it/?pin=544589&refer_method=link` directly onto a slide, use the Kahoot button next to the slide background button, or choose **Insert embed…** from the menu and pick **Kahoot!**. In the Kahoot popover you can also enter just the numeric game PIN.
 
-Kahoot embeds render inside the slide with an **Open in Kahoot ↗** action as a fallback if a browser blocks in-page play. Kahoot embeds are shown as a branded placeholder card in PDF exports.
+- **Moderators** see the in-slide Kahoot iframe with **Change PIN** / **Edit link**, **Host ↗** (opens `create.kahoot.it` in a new tab), and **Open in Kahoot ↗** actions. Updating a PIN or link updates the existing embed in place and broadcasts as a normal document change.
+- **Read-only participants** see a Kahoot join card with the game PIN (or challenge info) and an **Open in Kahoot ↗** button; the iframe is not rendered for them.
+- Live game PINs change every session, so use a self-paced `/challenge/...` or `/solo/...` link for slides you reuse across meetings, or update the PIN in place before class.
+- Kahoot embeds are shown as a branded placeholder card in PDF exports.
 
 For realtime collaboration, relay document-scoped `onChange` diffs (or persist `editor.getSnapshot().document` and load it through `snapshot`). Geometry instrument state is stored in document-scoped custom records, so it is included in snapshots and document changes automatically.
 
