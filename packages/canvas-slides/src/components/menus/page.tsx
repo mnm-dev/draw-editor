@@ -65,7 +65,7 @@ export function PageMenu() {
     );
     editor.createPage({
       id,
-      name: `Slide ${pages.length + 1}`,
+      name: `Page ${pages.length + 1}`,
       meta: { [SLIDE_BACKGROUND_META_KEY]: background },
     });
     editor.setCurrentPage(id);
