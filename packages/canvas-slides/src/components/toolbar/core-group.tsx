@@ -6,14 +6,20 @@ import {
   TldrawUiPopoverContent,
   TldrawUiPopoverTrigger,
   ToolbarItem,
+  useEditor,
   useTranslation,
+  useValue,
 } from "@draw-editor/core";
 
 const CORE_GROUP_ITEMS = ["select", "hand", "laser"];
 
 export function CoreToolBarGroup() {
   const msg = useTranslation();
-
+  const editor = useEditor();
+  const isReadonly = useValue("isReadonly", () => editor.getIsReadonly(), [
+    editor,
+  ]);
+  if (isReadonly) return null;
   return (
     <TldrawUiMenuGroup id="core">
       <TldrawUiPopover id="core-tools-popover">
