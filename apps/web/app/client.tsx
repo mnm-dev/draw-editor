@@ -7,7 +7,7 @@ import { useState } from "react";
 export function Icon() {
   return (
     <Image
-      src="/brand.png"
+      src="/icon.png"
       alt=""
       width={100}
       height={100}
@@ -18,7 +18,7 @@ export function Icon() {
 export function Watermark() {
   return (
     <Image
-      src="/icon-slogan.png"
+      src="/watermark.png"
       alt=""
       width={100}
       height={100}
