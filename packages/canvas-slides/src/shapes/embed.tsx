@@ -18,18 +18,33 @@ import {
   type TLEmbedShapePermissions,
 } from "@draw-editor/core";
 import {
-  KAHOOT_BACKGROUND,
-  KAHOOT_EMBED_DEFINITION,
-  KAHOOT_EMBED_TYPE,
-  KAHOOT_HOST_URL,
-  parseKahootInput,
-  parseKahootUrl,
-  type KahootLink,
-} from "../utilities/kahoot";
+  ACTIVITY_LINK_DEFINITIONS,
+  CURATED_EMBED_TYPES,
+  FALLBACK_ACTIVITY_THEME,
+  getActivityLink,
+  getActivityTheme,
+  type ActivityCardTheme,
+  type ActivityInfo,
+  type ActivityLinkEditConfig,
+  type ActivityLinkEntry,
+} from "../utilities/activity-links";
+
+/**
+ * Curated embeds offered to teachers: activities first, then the handful of
+ * default embeds that make sense for primary school lessons. Everything else
+ * from tldraw's defaults (Figma, Canva, CodeSandbox, Replit, Felt, ...) is
+ * intentionally left out of the picker.
+ */
+const CURATED_DEFAULT_DEFINITIONS = CURATED_EMBED_TYPES.flatMap((type) => {
+  const definition = DEFAULT_EMBED_DEFINITIONS.find(
+    (candidate) => candidate.type === type,
+  );
+  return definition ? [definition] : [];
+});
 
 const EMBED_DEFINITIONS: readonly TLEmbedDefinition[] = [
-  ...DEFAULT_EMBED_DEFINITIONS,
-  KAHOOT_EMBED_DEFINITION,
+  ...ACTIVITY_LINK_DEFINITIONS,
+  ...CURATED_DEFAULT_DEFINITIONS,
 ];
 
 const ConfiguredEmbedShapeUtil = EmbedShapeUtil.configure({
@@ -83,6 +98,30 @@ function markPointerInteraction(editor: Editor, event: ReactPointerEvent) {
   event.stopPropagation();
 }
 
+/** Loaded embeds stay loaded for the rest of the session when navigating slides. */
+const loadedEmbedKeys = new Set<string>();
+
+function useLoadedEmbed(shape: TLEmbedShape) {
+  const key = `${shape.id}:${shape.props.url}`;
+  const [loadedKey, setLoadedKey] = useState<string | null>(() =>
+    loadedEmbedKeys.has(key) ? key : null,
+  );
+
+  const loaded = loadedKey === key;
+
+  const load = () => {
+    loadedEmbedKeys.add(key);
+    setLoadedKey(key);
+  };
+
+  const unload = () => {
+    loadedEmbedKeys.delete(key);
+    setLoadedKey(null);
+  };
+
+  return { loaded, load, unload };
+}
+
 function KahootLogo({ width }: { width: number }) {
   return (
     <svg
@@ -111,29 +150,103 @@ function KahootLogo({ width }: { width: number }) {
   );
 }
 
-function KahootCard({
+function ActivityLogo({
+  theme,
+  width,
+  fontSize,
+}: {
+  theme: ActivityCardTheme;
+  width: number;
+  fontSize: number;
+}) {
+  if (theme.brandLogo === "kahoot") {
+    return <KahootLogo width={width} />;
+  }
+
+  return (
+    <div
+      style={{
+        maxWidth: "100%",
+        overflow: "hidden",
+        textOverflow: "ellipsis",
+        whiteSpace: "nowrap",
+        fontSize,
+        fontWeight: 900,
+        lineHeight: 1,
+        letterSpacing: "-0.03em",
+        ...theme.wordmarkStyle,
+      }}
+    >
+      {theme.wordmark}
+    </div>
+  );
+}
+
+function getCardCtaStyle(buttonSize: number, gap: number): CSSProperties {
+  return {
+    display: "inline-flex",
+    alignItems: "center",
+    gap: 6,
+    marginTop: Math.max(2, gap * 0.25),
+    padding: "0.55em 1em",
+    borderRadius: 999,
+    border: 0,
+    background: "#ffffff",
+    color: "#1f2937",
+    fontFamily: "inherit",
+    fontSize: buttonSize,
+    fontWeight: 800,
+    lineHeight: 1.1,
+    textDecoration: "none",
+    whiteSpace: "nowrap",
+    pointerEvents: "auto",
+    cursor: "pointer",
+    boxShadow: "0 4px 14px rgba(0, 0, 0, 0.22)",
+  };
+}
+
+function ActivityCard({
   editor,
   shape,
-  link,
-  showAction = false,
+  theme,
+  info,
+  mode,
+  onLoad,
 }: {
   editor: Editor;
   shape: TLEmbedShape;
-  link: KahootLink | undefined;
-  showAction?: boolean;
+  theme: ActivityCardTheme;
+  info: ActivityInfo;
+  /**
+   * - `student`: read-only view; one big "Open" button, never an iframe.
+   * - `export`: SVG/PDF export; static branded placeholder, no actions.
+   * - `editor`: safe click-to-load poster.
+   */
+  mode: "student" | "export" | "editor";
+  onLoad?: () => void;
 }) {
-  const width = shape.props.w;
-  const minDimension = Math.min(width, shape.props.h);
-  const joinLink = link?.kind === "join" ? link : undefined;
-  const challengeLink = link?.kind === "challenge" ? link : undefined;
-
-  const logoWidth = Math.max(84, Math.min(width * 0.46, 210));
-  const pinSize = Math.max(26, Math.min(width * 0.13, 76));
-  const eyebrowSize = Math.max(8, Math.min(width * 0.021, 13));
-  const bodySize = Math.max(9, Math.min(width * 0.024, 14));
-  const buttonSize = Math.max(11, Math.min(width * 0.026, 15));
-  const gap = Math.max(5, minDimension * 0.035);
+  const { w, h } = shape.props;
+  const minDimension = Math.min(w, h);
   const padding = Math.max(9, minDimension * 0.055);
+  const gap = Math.max(5, minDimension * 0.035);
+
+  const wordmarkSize = Math.max(
+    16,
+    Math.min(w * 0.1, 54) *
+      Math.min(1, 11 / Math.max(theme.wordmark.length, 11)),
+  );
+  const logoWidth = Math.max(84, Math.min(w * 0.5, 230));
+  const valueSize = Math.max(26, Math.min(w * 0.13, 76));
+  const eyebrowSize = Math.max(8, Math.min(w * 0.021, 13));
+  const bodySize = Math.max(9, Math.min(w * 0.024, 14));
+  const buttonSize = Math.max(11, Math.min(w * 0.026, 15));
+
+  const kicker = info.value
+    ? info.eyebrow
+    : (info.eyebrow ?? theme.tagline.toUpperCase());
+  const showOpenCta = mode === "student" || (mode === "editor" && !onLoad);
+  const showLoadCta = mode === "editor" && Boolean(onLoad);
+  const openLabel = `${info.ctaLabel ?? `Open in ${theme.wordmark}`} ↗`;
 
   return (
     <div
@@ -148,33 +261,36 @@ function KahootCard({
         gap,
         padding,
         borderRadius: 8,
-        color: "#ffffff",
-        background: KAHOOT_BACKGROUND,
-        backgroundImage:
-          "radial-gradient(circle at 18% 18%, rgba(255,255,255,0.18), transparent 42%), radial-gradient(circle at 82% 84%, rgba(0,0,0,0.22), transparent 48%)",
+        color: theme.foreground,
+        background: theme.background,
         fontFamily: "system-ui, -apple-system, sans-serif",
         textAlign: "center",
         overflow: "hidden",
+        position: "relative",
       }}
     >
-      <KahootLogo width={logoWidth} />
+      <div style={{ maxWidth: "100%", display: "flex", justifyContent: "center" }}>
+        <ActivityLogo theme={theme} width={logoWidth} fontSize={wordmarkSize} />
+      </div>
 
-      {joinLink ? (
+      {info.value ? (
         <>
-          <div
-            style={{
-              fontSize: eyebrowSize,
-              fontWeight: 700,
-              letterSpacing: "0.14em",
-              opacity: 0.78,
-            }}
-          >
-            JOIN THE GAME
-          </div>
+          {kicker && (
+            <div
+              style={{
+                fontSize: eyebrowSize,
+                fontWeight: 700,
+                letterSpacing: "0.14em",
+                opacity: 0.82,
+              }}
+            >
+              {kicker}
+            </div>
+          )}
           <div
             style={{
               maxWidth: "100%",
-              fontSize: pinSize,
+              fontSize: valueSize,
               fontWeight: 900,
               letterSpacing: "0.08em",
               lineHeight: 1,
@@ -182,124 +298,347 @@ function KahootCard({
               textShadow: "0 2px 10px rgba(0, 0, 0, 0.2)",
             }}
           >
-            {joinLink.pin}
-          </div>
-          <div
-            style={{
-              maxWidth: "30em",
-              fontSize: bodySize,
-              lineHeight: 1.35,
-              opacity: 0.85,
-            }}
-          >
-            At kahoot.it or in the Kahoot! app
+            {info.value}
           </div>
         </>
-      ) : challengeLink ? (
-        <>
+      ) : (
+        kicker && (
           <div
             style={{
               fontSize: eyebrowSize,
               fontWeight: 700,
               letterSpacing: "0.14em",
-              opacity: 0.78,
+              opacity: 0.82,
             }}
           >
-            SELF-PACED CHALLENGE
+            {kicker}
           </div>
-          <div
-            style={{
-              maxWidth: "30em",
-              fontSize: bodySize,
-              lineHeight: 1.35,
-              opacity: 0.85,
-            }}
-          >
-            Open the challenge and play at your own pace.
-          </div>
-        </>
-      ) : (
+        )
+      )}
+
+      {info.hint && (
         <div
           style={{
-            maxWidth: "100%",
+            maxWidth: "30em",
             fontSize: bodySize,
             lineHeight: 1.35,
-            opacity: 0.82,
+            opacity: 0.86,
           }}
         >
-          Open in Kahoot to play
+          {info.hint}
         </div>
       )}
 
-      {showAction && link ? (
+      {showLoadCta && (
+        <button
+          type="button"
+          className="tl-activity-embed__cta"
+          title={`Load ${theme.wordmark} inside this slide`}
+          draggable={false}
+          onPointerDown={(event) => markPointerInteraction(editor, event)}
+          onPointerUp={(event) => markPointerInteraction(editor, event)}
+          onClick={(event) => {
+            event.stopPropagation();
+            onLoad?.();
+          }}
+          style={getCardCtaStyle(buttonSize, gap)}
+        >
+          Load {theme.wordmark}
+        </button>
+      )}
+
+      {showOpenCta && (
         <a
-          className="tl-kahoot-embed__cta"
-          href={link.url}
+          className="tl-activity-embed__cta"
+          href={info.url}
           target="_blank"
           rel="noopener noreferrer"
-          title={
-            joinLink
-              ? "Join this Kahoot in a new tab"
-              : "Open this Kahoot in a new tab"
-          }
+          title={`Open ${theme.wordmark} in a new tab`}
           draggable={false}
           onPointerDown={(event) => markPointerInteraction(editor, event)}
           onPointerUp={(event) => markPointerInteraction(editor, event)}
           onClick={(event) => event.stopPropagation()}
-          style={{
-            display: "inline-flex",
-            alignItems: "center",
-            gap: 6,
-            marginTop: Math.max(2, gap * 0.25),
-            padding: "0.55em 1em",
-            borderRadius: 999,
-            background: "#ffffff",
-            color: "#2b0f5b",
-            fontFamily: "inherit",
-            fontSize: buttonSize,
-            fontWeight: 800,
-            lineHeight: 1.1,
-            textDecoration: "none",
-            whiteSpace: "nowrap",
-            pointerEvents: "auto",
-            boxShadow: "0 4px 14px rgba(0, 0, 0, 0.22)",
-          }}
+          style={getCardCtaStyle(buttonSize, gap)}
         >
-          Open in Kahoot ↗
+          {openLabel}
         </a>
-      ) : link ? (
-        <div
-          style={{
-            fontSize: eyebrowSize,
-            fontWeight: 600,
-            letterSpacing: "0.02em",
-            opacity: 0.66,
-          }}
-        >
-          Open in Kahoot to play
-        </div>
-      ) : null}
+      )}
     </div>
   );
 }
 
-function KahootModeratorEmbed({
-  util,
-  shape,
-  link,
+function EditorOverlayActions({
+  editor,
+  info,
+  activity,
+  theme,
+  isFocusMode,
+  showOpenAction,
+  onEditLink,
+  onUnload,
 }: {
-  util: SlidesEmbedShapeUtil;
-  shape: TLEmbedShape;
-  link: KahootLink;
+  editor: Editor;
+  info: ActivityInfo;
+  activity: ActivityLinkEntry | undefined;
+  theme: ActivityCardTheme;
+  isFocusMode: boolean;
+  showOpenAction: boolean;
+  onEditLink?: () => void;
+  onUnload?: () => void;
 }) {
-  const editor = util.editor;
-  const isEditing = useIsEditing(shape.id);
-  const [isUpdatingLink, setIsUpdatingLink] = useState(false);
-  const [draft, setDraft] = useState(
-    link.kind === "join" ? link.pin : link.url,
+  const title = activity?.definition.title ?? theme.wordmark;
+  const editLabel = activity?.edit?.buttonLabel(info);
+
+  return (
+    <div
+      style={{
+        position: "absolute",
+        top: 8,
+        left: 8,
+        right: 8,
+        zIndex: 9999,
+        display: "flex",
+        flexWrap: "wrap",
+        alignItems: "center",
+        justifyContent: "flex-end",
+        gap: 6,
+        pointerEvents: "none",
+      }}
+    >
+      {activity?.edit && editLabel && !isFocusMode && onEditLink && (
+        <button
+          type="button"
+          className="tl-activity-embed__pill"
+          title={activity.edit.modalTitle(info)}
+          style={OVERLAY_PILL_STYLE}
+          onPointerDown={(event) => markPointerInteraction(editor, event)}
+          onPointerUp={(event) => markPointerInteraction(editor, event)}
+          onClick={(event) => {
+            event.stopPropagation();
+            onEditLink();
+          }}
+        >
+          {editLabel}
+        </button>
+      )}
+
+      {info.hostUrl && !isFocusMode && (
+        <a
+          className="tl-activity-embed__pill"
+          href={info.hostUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          title="Open the teacher dashboard in a new tab"
+          style={OVERLAY_PILL_STYLE}
+          draggable={false}
+          onPointerDown={(event) => markPointerInteraction(editor, event)}
+          onPointerUp={(event) => markPointerInteraction(editor, event)}
+          onClick={(event) => event.stopPropagation()}
+        >
+          Host ↗
+        </a>
+      )}
+
+      {showOpenAction && (
+        <a
+          className="tl-activity-embed__pill"
+          href={info.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          title={`Open ${title} in a new tab`}
+          style={OVERLAY_PILL_STYLE}
+          draggable={false}
+          onPointerDown={(event) => markPointerInteraction(editor, event)}
+          onPointerUp={(event) => markPointerInteraction(editor, event)}
+          onClick={(event) => event.stopPropagation()}
+        >
+          Open in {title} ↗
+        </a>
+      )}
+
+      {onUnload && (
+        <button
+          type="button"
+          className="tl-activity-embed__pill"
+          title="Hide this activity inside the slide"
+          style={OVERLAY_PILL_STYLE}
+          onPointerDown={(event) => markPointerInteraction(editor, event)}
+          onPointerUp={(event) => markPointerInteraction(editor, event)}
+          onClick={(event) => {
+            event.stopPropagation();
+            onUnload();
+          }}
+        >
+          Hide
+        </button>
+      )}
+    </div>
   );
+}
+
+function ActivityLinkEditor({
+  editor,
+  shape,
+  edit,
+  info,
+  onClose,
+}: {
+  editor: Editor;
+  shape: TLEmbedShape;
+  edit: ActivityLinkEditConfig;
+  info: ActivityInfo;
+  onClose: () => void;
+}) {
+  const [draft, setDraft] = useState(() => edit.initialValue(info));
   const [error, setError] = useState<string | null>(null);
 
+  const updateLink = () => {
+    const parsed = edit.parseInput(draft);
+    if (!parsed) {
+      setError(edit.errorMessage);
+      return;
+    }
+
+    editor.updateShape<TLEmbedShape>({
+      id: shape.id,
+      type: "embed",
+      props: { url: parsed.url },
+    });
+
+    onClose();
+  };
+
+  return (
+    <div
+      style={{
+        position: "absolute",
+        inset: 0,
+        zIndex: 10000,
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        padding: 12,
+        background: "rgba(18, 10, 35, 0.62)",
+        backdropFilter: "blur(4px)",
+        pointerEvents: "auto",
+        fontFamily: "system-ui, -apple-system, sans-serif",
+      }}
+      onPointerDown={(event) => markPointerInteraction(editor, event)}
+      onPointerUp={(event) => markPointerInteraction(editor, event)}
+      onWheel={(event) => {
+        editor.markEventAsHandled(event.nativeEvent);
+        event.stopPropagation();
+      }}
+    >
+      <div
+        style={{
+          width: 330,
+          maxWidth: "100%",
+          boxSizing: "border-box",
+          display: "flex",
+          flexDirection: "column",
+          gap: 9,
+          padding: 12,
+          borderRadius: 10,
+          background: "var(--tl-color-panel)",
+          color: "var(--tl-color-text)",
+          boxShadow: "0 10px 30px rgba(0, 0, 0, 0.35)",
+        }}
+      >
+        <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
+          <div style={{ fontSize: 12, fontWeight: 700 }}>
+            {edit.modalTitle(info)}
+          </div>
+          <div
+            style={{
+              fontSize: 10,
+              lineHeight: 1.4,
+              color: "var(--tl-color-text-3)",
+            }}
+          >
+            {edit.modalDescription(info)}
+          </div>
+        </div>
+
+        <input
+          autoFocus
+          value={draft}
+          placeholder={edit.inputPlaceholder(info)}
+          aria-label={edit.inputLabel}
+          spellCheck={false}
+          autoComplete="off"
+          onChange={(event) => {
+            setDraft(event.target.value);
+            if (error) setError(null);
+          }}
+          onKeyDown={(event) => {
+            event.stopPropagation();
+            if (event.key === "Enter") {
+              event.preventDefault();
+              updateLink();
+            } else if (event.key === "Escape") {
+              event.preventDefault();
+              onClose();
+            }
+          }}
+          style={LINK_INPUT_STYLE}
+        />
+
+        {error && (
+          <div
+            role="alert"
+            style={{
+              fontSize: 10,
+              lineHeight: 1.35,
+              color: "var(--tl-color-danger)",
+            }}
+          >
+            {error}
+          </div>
+        )}
+
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "flex-end",
+            gap: 6,
+            paddingTop: 2,
+          }}
+        >
+          <TldrawUiButton
+            type="normal"
+            onClick={onClose}
+            style={{ height: 28, padding: "0 10px", fontSize: 11 }}
+          >
+            Cancel
+          </TldrawUiButton>
+          <TldrawUiButton
+            type="primary"
+            disabled={!draft.trim()}
+            onClick={updateLink}
+            style={{ height: 28, padding: "0 10px", fontSize: 11 }}
+          >
+            Update
+          </TldrawUiButton>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function LoadedEmbedFrame({
+  editor,
+  shape,
+  info,
+  definition,
+}: {
+  editor: Editor;
+  shape: TLEmbedShape;
+  info: ActivityInfo;
+  definition: TLEmbedDefinition | undefined;
+}) {
+  const isEditing = useIsEditing(shape.id);
   const isHoveringWhileEditingSameShape = useValue(
     "is hovering",
     () => {
@@ -317,283 +656,82 @@ function KahootModeratorEmbed({
     [editor],
   );
 
-  const isFocusMode = useValue(
-    "isFocusMode",
-    () => editor.getInstanceState().isFocusMode,
-    [editor],
-  );
-
   const isInteractive = isEditing || isHoveringWhileEditingSameShape;
   const sandbox = getSandboxPermissions({
     ...embedShapePermissionDefaults,
-    ...(KAHOOT_EMBED_DEFINITION.overridePermissions ?? {}),
+    ...(definition?.overridePermissions ?? {}),
   });
 
-  const openLinkEditor = () => {
-    setDraft(link.kind === "join" ? link.pin : link.url);
-    setError(null);
-    setIsUpdatingLink(true);
-  };
-
-  const closeLinkEditor = () => {
-    setIsUpdatingLink(false);
-    setError(null);
-  };
-
-  const updateLink = () => {
-    const parsed = parseKahootInput(draft);
-    if (!parsed) {
-      setError("Enter a valid Kahoot join link or game PIN.");
-      return;
-    }
-
-    editor.updateShape<TLEmbedShape>({
-      id: shape.id,
-      type: "embed",
-      props: { url: parsed.url },
-    });
-
-    setIsUpdatingLink(false);
-    setError(null);
-  };
-
   return (
-    <HTMLContainer className="tl-embed-container" id={shape.id}>
-      <div
-        style={{
-          position: "relative",
-          width: "100%",
-          height: "100%",
-          borderRadius: 8,
-          overflow: "hidden",
-          background: KAHOOT_BACKGROUND,
-          boxShadow:
-            "0 2px 4px rgba(0, 0, 0, 0.16), 0 3px 6px rgba(0, 0, 0, 0.12)",
-        }}
-      >
-        <iframe
-          className="tl-embed"
-          sandbox={sandbox}
-          src={link.embedUrl}
-          title={`Kahoot${link.kind === "join" ? ` — PIN ${link.pin}` : ""}`}
-          width={shape.props.w}
-          height={shape.props.h}
-          draggable={false}
-          frameBorder="0"
-          referrerPolicy="strict-origin-when-cross-origin"
-          tabIndex={isEditing ? 0 : -1}
-          allowFullScreen
-          style={{
-            position: "absolute",
-            inset: 0,
-            width: "100%",
-            height: "100%",
-            border: 0,
-            pointerEvents: isInteractive ? "auto" : "none",
-            zIndex: isInteractive ? 2 : -1,
-            background: KAHOOT_BACKGROUND,
-          }}
-        />
-
-        <div
-          style={{
-            position: "absolute",
-            top: 8,
-            left: 8,
-            right: 8,
-            zIndex: 3,
-            display: "flex",
-            flexWrap: "wrap",
-            alignItems: "center",
-            justifyContent: "flex-end",
-            gap: 6,
-            pointerEvents: "none",
-          }}
-        >
-          {!isFocusMode && (
-            <button
-              type="button"
-              className="tl-kahoot-embed__open"
-              title={
-                link.kind === "join"
-                  ? "Update the game PIN on this embed"
-                  : "Update this Kahoot link"
-              }
-              style={OVERLAY_PILL_STYLE}
-              onPointerDown={(event) => markPointerInteraction(editor, event)}
-              onPointerUp={(event) => markPointerInteraction(editor, event)}
-              onClick={(event) => {
-                event.stopPropagation();
-                openLinkEditor();
-              }}
-            >
-              {link.kind === "join" ? "Change PIN" : "Edit link"}
-            </button>
-          )}
-
-          {!isFocusMode && (
-            <a
-              className="tl-kahoot-embed__open"
-              href={KAHOOT_HOST_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              title="Open the Kahoot host dashboard in a new tab"
-              style={OVERLAY_PILL_STYLE}
-              draggable={false}
-              onPointerDown={(event) => markPointerInteraction(editor, event)}
-              onPointerUp={(event) => markPointerInteraction(editor, event)}
-              onClick={(event) => event.stopPropagation()}
-            >
-              Host ↗
-            </a>
-          )}
-
-          <a
-            className="tl-kahoot-embed__open"
-            href={link.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            title="Open this Kahoot in a new tab"
-            style={OVERLAY_PILL_STYLE}
-            draggable={false}
-            onPointerDown={(event) => markPointerInteraction(editor, event)}
-            onPointerUp={(event) => markPointerInteraction(editor, event)}
-            onClick={(event) => event.stopPropagation()}
-          >
-            Open in Kahoot ↗
-          </a>
-        </div>
-
-        {isUpdatingLink && (
-          <div
-            style={{
-              position: "absolute",
-              inset: 0,
-              zIndex: 4,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              padding: 12,
-              background: "rgba(18, 10, 35, 0.62)",
-              backdropFilter: "blur(4px)",
-              pointerEvents: "auto",
-              fontFamily: "system-ui, -apple-system, sans-serif",
-            }}
-            onPointerDown={(event) => markPointerInteraction(editor, event)}
-            onPointerUp={(event) => markPointerInteraction(editor, event)}
-            onWheel={(event) => {
-              editor.markEventAsHandled(event.nativeEvent);
-              event.stopPropagation();
-            }}
-          >
-            <div
-              style={{
-                width: 330,
-                maxWidth: "100%",
-                boxSizing: "border-box",
-                display: "flex",
-                flexDirection: "column",
-                gap: 9,
-                padding: 12,
-                borderRadius: 10,
-                background: "var(--tl-color-panel)",
-                color: "var(--tl-color-text)",
-                boxShadow: "0 10px 30px rgba(0, 0, 0, 0.35)",
-              }}
-            >
-              <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-                <div style={{ fontSize: 12, fontWeight: 700 }}>
-                  {link.kind === "join"
-                    ? "Update game PIN"
-                    : "Update Kahoot link"}
-                </div>
-                <div
-                  style={{
-                    fontSize: 10,
-                    lineHeight: 1.4,
-                    color: "var(--tl-color-text-3)",
-                  }}
-                >
-                  Enter a new PIN or paste a Kahoot join / challenge link. The
-                  embed stays in place and updates for everyone.
-                </div>
-              </div>
-
-              <input
-                autoFocus
-                value={draft}
-                placeholder={
-                  link.kind === "join"
-                    ? "Game PIN or link"
-                    : "https://kahoot.it/challenge/..."
-                }
-                aria-label="Kahoot link or game PIN"
-                spellCheck={false}
-                autoComplete="off"
-                onChange={(event) => {
-                  setDraft(event.target.value);
-                  if (error) setError(null);
-                }}
-                onKeyDown={(event) => {
-                  event.stopPropagation();
-                  if (event.key === "Enter") {
-                    event.preventDefault();
-                    updateLink();
-                  } else if (event.key === "Escape") {
-                    event.preventDefault();
-                    closeLinkEditor();
-                  }
-                }}
-                style={LINK_INPUT_STYLE}
-              />
-
-              {error && (
-                <div
-                  role="alert"
-                  style={{
-                    fontSize: 10,
-                    lineHeight: 1.35,
-                    color: "var(--tl-color-danger)",
-                  }}
-                >
-                  {error}
-                </div>
-              )}
-
-              <div
-                style={{
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "flex-end",
-                  gap: 6,
-                  paddingTop: 2,
-                }}
-              >
-                <TldrawUiButton
-                  type="normal"
-                  onClick={closeLinkEditor}
-                  style={{ height: 28, padding: "0 10px", fontSize: 11 }}
-                >
-                  Cancel
-                </TldrawUiButton>
-                <TldrawUiButton
-                  type="primary"
-                  disabled={!draft.trim()}
-                  onClick={updateLink}
-                  style={{ height: 28, padding: "0 10px", fontSize: 11 }}
-                >
-                  Update
-                </TldrawUiButton>
-              </div>
-            </div>
-          </div>
-        )}
-      </div>
-    </HTMLContainer>
+    <iframe
+      className="tl-embed"
+      sandbox={sandbox}
+      src={info.embedUrl}
+      title={definition?.title ?? "Activity embed"}
+      width={Math.round(shape.props.w)}
+      height={Math.round(shape.props.h)}
+      draggable={false}
+      frameBorder="0"
+      referrerPolicy="strict-origin-when-cross-origin"
+      tabIndex={isEditing ? 0 : -1}
+      allowFullScreen
+      style={{
+        position: "absolute",
+        inset: 0,
+        width: "100%",
+        height: "100%",
+        border: 0,
+        pointerEvents: isInteractive ? "auto" : "none",
+        zIndex: isInteractive ? 2 : 1,
+        background: definition?.backgroundColor,
+      }}
+    />
   );
 }
 
-function KahootEmbedView({
+function getFallbackTheme(url: string): ActivityCardTheme {
+  try {
+    const hostname = new URL(url).hostname.toLowerCase().replace(/^www\./, "");
+    if (hostname) {
+      return { ...FALLBACK_ACTIVITY_THEME, wordmark: hostname };
+    }
+  } catch {
+    // Ignore malformed URLs and use the generic label.
+  }
+  return FALLBACK_ACTIVITY_THEME;
+}
+
+type EmbedInfo = {
+  definition: TLEmbedDefinition;
+  url: string;
+  embedUrl: string;
+} | undefined;
+
+function getActivityInfo(
+  activity: ActivityLinkEntry | undefined,
+  embedInfo: EmbedInfo,
+  url: string,
+): ActivityInfo {
+  const parsed = activity?.parseUrl(url);
+  if (parsed) return parsed;
+
+  if (activity) {
+    return {
+      url,
+      embedUrl: embedInfo?.embedUrl ?? url,
+      eyebrow: activity.theme.tagline.toUpperCase(),
+      hint: "Open this activity to continue.",
+    };
+  }
+
+  return {
+    url,
+    embedUrl: embedInfo?.embedUrl ?? url,
+    ctaLabel: "Open link",
+  };
+}
+
+function ActivityEmbedView({
   util,
   shape,
 }: {
@@ -605,63 +743,114 @@ function KahootEmbedView({
   const isReadonly = useValue("isReadonly", () => editor.getIsReadonly(), [
     editor,
   ]);
-  const link = parseKahootUrl(shape.props.url);
+  const isFocusMode = useValue(
+    "isFocusMode",
+    () => editor.getInstanceState().isFocusMode,
+    [editor],
+  );
+  const { loaded, load, unload } = useLoadedEmbed(shape);
+  const [isUpdatingLink, setIsUpdatingLink] = useState(false);
+
+  const { url } = shape.props;
+  const embedInfo = util.getEmbedDefinition(url);
+  const definition = embedInfo?.definition;
+  const activity = getActivityLink(definition?.type);
+  const activityEdit = activity?.edit;
+  const theme = getActivityTheme(definition?.type) ?? getFallbackTheme(url);
+  const info = getActivityInfo(activity, embedInfo, url);
+  const canLoad = Boolean(embedInfo?.embedUrl) && (activity?.canEmbed ?? true);
 
   if (svgExport) {
     return (
       <HTMLContainer className="tl-embed-container" id={shape.id}>
-        <KahootCard editor={editor} shape={shape} link={link} />
+        <ActivityCard
+          editor={editor}
+          shape={shape}
+          theme={theme}
+          info={info}
+          mode="export"
+        />
       </HTMLContainer>
     );
   }
 
+  // Students never get an embedded iframe or a generic link preview — only a
+  // simple branded card with one big "Open" action.
   if (isReadonly) {
     return (
       <HTMLContainer className="tl-embed-container" id={shape.id}>
-        <KahootCard editor={editor} shape={shape} link={link} showAction />
+        <ActivityCard
+          editor={editor}
+          shape={shape}
+          theme={theme}
+          info={info}
+          mode="student"
+        />
       </HTMLContainer>
     );
   }
 
-  if (!link) {
-    return (
-      <HTMLContainer className="tl-embed-container" id={shape.id}>
-        <KahootCard editor={editor} shape={shape} link={undefined} />
-      </HTMLContainer>
-    );
-  }
+  const showLoaded = loaded && canLoad;
 
-  return <KahootModeratorEmbed util={util} shape={shape} link={link} />;
-}
+  return (
+    <HTMLContainer className="tl-embed-container" id={shape.id}>
+      <div
+        style={{
+          position: "relative",
+          width: "100%",
+          height: "100%",
+          borderRadius: 8,
+          overflow: "hidden",
+          background: theme.background,
+          boxShadow:
+            "0 2px 4px rgba(0, 0, 0, 0.16), 0 3px 6px rgba(0, 0, 0, 0.12)",
+        }}
+      >
+        {showLoaded ? (
+          <LoadedEmbedFrame
+            editor={editor}
+            shape={shape}
+            info={info}
+            definition={definition}
+          />
+        ) : (
+          <ActivityCard
+            editor={editor}
+            shape={shape}
+            theme={theme}
+            info={info}
+            mode="editor"
+            onLoad={canLoad ? load : undefined}
+          />
+        )}
 
-function DefaultEmbedView({
-  util,
-  shape,
-}: {
-  util: SlidesEmbedShapeUtil;
-  shape: TLEmbedShape;
-}) {
-  return EmbedShapeUtil.prototype.component.call(util, shape);
-}
+        <EditorOverlayActions
+          editor={editor}
+          info={info}
+          activity={activity}
+          theme={theme}
+          isFocusMode={isFocusMode}
+          showOpenAction={showLoaded || canLoad}
+          onEditLink={activityEdit ? () => setIsUpdatingLink(true) : undefined}
+          onUnload={showLoaded ? unload : undefined}
+        />
 
-function KahootAwareEmbed({
-  util,
-  shape,
-}: {
-  util: SlidesEmbedShapeUtil;
-  shape: TLEmbedShape;
-}) {
-  const embedInfo = util.getEmbedDefinition(shape.props.url);
-
-  if (embedInfo?.definition.type === KAHOOT_EMBED_TYPE) {
-    return <KahootEmbedView util={util} shape={shape} />;
-  }
-
-  return <DefaultEmbedView util={util} shape={shape} />;
+        {isUpdatingLink && activityEdit && (
+          <ActivityLinkEditor
+            editor={editor}
+            shape={shape}
+            edit={activityEdit}
+            info={info}
+            onClose={() => setIsUpdatingLink(false)}
+          />
+        )}
+      </div>
+    </HTMLContainer>
+  );
 }
 
 export class SlidesEmbedShapeUtil extends ConfiguredEmbedShapeUtil {
   override component(shape: TLEmbedShape) {
-    return <KahootAwareEmbed util={this} shape={shape} />;
+    return <ActivityEmbedView util={this} shape={shape} />;
   }
 }

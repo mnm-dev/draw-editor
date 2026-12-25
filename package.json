@@ -3,7 +3,7 @@
   "scripts": {
     "dev": "pnpm --filter @draw-editor/web dev",
     "build": "pnpm --filter @draw-editor/web build",
-    "build:types": "pnpm -r --filter @draw-editor/utils --filter @draw-editor/validate --filter @draw-editor/state --filter @draw-editor/state-react --filter @draw-editor/store --filter @draw-editor/tlschema --filter @draw-editor/editor --filter @draw-editor/driver --filter @draw-editor/core --filter @mnm-dev/canvas-slides build:types",
+    "build:types": "pnpm -r --filter @draw-editor/utils --filter @draw-editor/validate --filter @draw-editor/state --filter @draw-editor/state-react --filter @draw-editor/store --filter @draw-editor/tlschema --filter @draw-editor/editor --filter @draw-editor/driver --filter @draw-editor/core --filter @mnm-dev/canvas-slides --filter @mlsmart/whiteboard build:types",
     "typecheck": "pnpm -r typecheck",
     "pack:canvas-slides": "node scripts/pack-canvas-slides.mjs",
     "release:canvas-slides": "node scripts/release-canvas-slides.mjs"
