@@ -3,10 +3,16 @@
   "scripts": {
     "dev": "pnpm --filter @draw-editor/web dev",
     "build": "pnpm --filter @draw-editor/web build",
-    "build:types": "pnpm -r --filter @draw-editor/utils --filter @draw-editor/validate --filter @draw-editor/state --filter @draw-editor/state-react --filter @draw-editor/store --filter @draw-editor/tlschema --filter @draw-editor/editor --filter @draw-editor/driver --filter @draw-editor/core --filter @mnm-dev/canvas-slides --filter @mlsmart/whiteboard build:types",
+    "build:types": "pnpm -r --filter @draw-editor/utils --filter @draw-editor/validate --filter @draw-editor/state --filter @draw-editor/state-react --filter @draw-editor/store --filter @draw-editor/tlschema --filter @draw-editor/editor --filter @draw-editor/driver --filter @draw-editor/core --filter @mnm-dev/canvas-slides --filter @mlsmart/editor --filter @mlsmart/whiteboard build:types",
     "typecheck": "pnpm -r typecheck",
-    "pack:canvas-slides": "node scripts/pack-canvas-slides.mjs",
-    "release:canvas-slides": "node scripts/release-canvas-slides.mjs"
+    "pack:pkg": "node scripts/pack-package.mjs",
+    "release:pkg": "node scripts/release-package.mjs",
+    "pack:canvas-slides": "node scripts/pack-package.mjs @mnm-dev/canvas-slides",
+    "release:canvas-slides": "node scripts/release-package.mjs @mnm-dev/canvas-slides",
+    "pack:editor": "node scripts/pack-package.mjs @mlsmart/editor",
+    "release:editor": "node scripts/release-package.mjs @mlsmart/editor",
+    "pack:whiteboard": "node scripts/pack-package.mjs @mlsmart/whiteboard",
+    "release:whiteboard": "node scripts/release-package.mjs @mlsmart/whiteboard"
   },
   "packageManager": "pnpm@12.16.1"
 }

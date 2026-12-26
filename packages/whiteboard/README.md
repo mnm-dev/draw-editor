@@ -2,28 +2,44 @@
 
 Host-facing whiteboard package for **mlsmart.academy**.
 
-> Status: scaffold only. No editor, activities or host integrations have been
-> moved here yet.
+> Status: scaffold only. The package exports a placeholder until the custom
+> whiteboard experience is implemented.
 
-## Planned layout
+## Installation
 
-```
-src/
-  editor/       Whiteboard + slide editor surface and primary-school UI
-  classroom/    Primary-school templates, instruments and classroom tools
-  activities/   Activity cards and launcher UI for the gamified experience
-  index.ts      Public package entry point
+```bash
+pnpm add @mlsmart/whiteboard react react-dom
 ```
 
-The gamified runtime, session state and student results stay in the host app.
-This package only holds the client-side whiteboard experience and the
-adapters/props it needs from the host.
+Peer dependencies: `react` and `react-dom` (`^18.2.0` or `^19.2.1`).
 
-## Scripts
+## Usage
+
+```tsx
+import {
+  WHITEBOARD_PACKAGE_NAME,
+  WHITEBOARD_PLACEHOLDER,
+} from "@mlsmart/whiteboard";
+
+console.log(WHITEBOARD_PACKAGE_NAME, WHITEBOARD_PLACEHOLDER);
+```
+
+## Local builds
 
 ```bash
 pnpm --filter @mlsmart/whiteboard typecheck
-pnpm --filter @mlsmart/whiteboard build:types
+pnpm pack:whiteboard
 ```
 
-Bundling uses `tsup.config.ts`, matching `@mnm-dev/canvas-slides`.
+`pnpm pack:whiteboard` builds the package into `out/whiteboard/` and creates a
+tarball in `out/`.
+
+## Releasing
+
+```bash
+pnpm release:whiteboard patch
+```
+
+The release script bumps the version, commits, tags it as
+`whiteboard-vX.Y.Z`, and pushes the commit and tag. The tag triggers the
+publish workflow.

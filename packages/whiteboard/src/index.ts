@@ -3,8 +3,9 @@
  *
  * Host-facing whiteboard package for mlsmart.academy.
  *
- * Scaffold only: the editor, classroom features and activities will be built
- * here without adding host-specific concerns to @draw-editor/core.
+ * Scaffold only: this currently exports a dummy placeholder until the custom
+ * whiteboard experience is implemented.
  */
 export const WHITEBOARD_PACKAGE_NAME = "@mlsmart/whiteboard" as const;
 export const WHITEBOARD_PACKAGE_VERSION = "0.1.0" as const;
+export const WHITEBOARD_PLACEHOLDER = true as const;
