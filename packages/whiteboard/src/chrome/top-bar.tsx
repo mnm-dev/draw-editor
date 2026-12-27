@@ -27,11 +27,10 @@ export function TopRightMenu({
   portalContainer?: HTMLElement | null;
 }) {
   const { UserMenu } = useWhiteboardComponents();
-  if (!UserMenu) return null;
 
   return (
-    <div className="pointer-events-auto absolute right-3 top-3 z-10 @min-[1024px]:right-4 @min-[1024px]:top-4">
-      <UserMenu portalContainer={portalContainer} />
+    <div className="pointer-events-auto absolute right-6 top-3 z-10">
+      {UserMenu && <UserMenu portalContainer={portalContainer} />}
     </div>
   );
 }
