@@ -1,0 +1,17 @@
+@import "@mlsmart/editor/styles.css";
+
+/* Whiteboard shell: soft warm backdrop behind the fixed slide. */
+.whiteboard-shell {
+  background-color: #f2f0eb;
+}
+
+/* The tldraw container *is* the centered slide surface. */
+.padlet-editor.tl-container {
+  position: relative;
+  --tl-color-background: #ffffff;
+  background-color: #ffffff;
+}
+
+.padlet-editor .tl-loading {
+  background-color: #ffffff;
+}

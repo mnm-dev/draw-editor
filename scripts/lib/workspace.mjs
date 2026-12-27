@@ -34,12 +34,6 @@ const PACKAGE_CONFIG = {
     versionEnv: "EDITOR_VERSION",
     assets: CORE_ASSETS,
   },
-  "@mlsmart/whiteboard": {
-    outDir: "whiteboard",
-    tagPrefix: "whiteboard-v",
-    versionEnv: "WHITEBOARD_VERSION",
-    assets: [],
-  },
 };
 
 export function readJson(path) {
@@ -100,8 +94,7 @@ export function resolvePackage(workspace, selector) {
     ...match,
     pack: {
       outDir: match.config.outDir ?? match.name.split("/").pop(),
-      tagPrefix:
-        match.config.tagPrefix ?? `${match.name.split("/").pop()}-v`,
+      tagPrefix: match.config.tagPrefix ?? `${match.name.split("/").pop()}-v`,
       assets: match.config.assets ?? [],
     },
   };
