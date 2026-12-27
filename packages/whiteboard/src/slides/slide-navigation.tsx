@@ -12,9 +12,10 @@ import {
   type RefObject,
 } from "react";
 import { createPortal } from "react-dom";
-import { Box, useEditor, type TLPageId } from "@mlsmart/editor";
+import { Box, useEditor, type TLPageId } from "@draw-editor/core";
 import { SlideBackgroundPattern } from "./slide-backgrounds";
 import { SLIDE_WATERMARK_STYLE } from "./slide-canvas";
+import { useBrand } from "../brand";
 import {
   PAGE_BOUNDS,
   resolveSlideBackground,
@@ -122,6 +123,7 @@ export function SlideNavigationProvider({
   children: ReactNode;
 }) {
   const editor = useEditor();
+  const { watermark: Watermark } = useBrand();
   const [transition, setTransition] = useState<SlideTransition | null>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
   const busyRef = useRef(false);
@@ -222,10 +224,7 @@ export function SlideNavigationProvider({
     if (content) {
       animations.push(
         content.animate(
-          [
-            { transform: incomingFrom },
-            { transform: "translate3d(0, 0, 0)" },
-          ],
+          [{ transform: incomingFrom }, { transform: "translate3d(0, 0, 0)" }],
           options,
         ),
       );
@@ -233,10 +232,7 @@ export function SlideNavigationProvider({
     if (overlay) {
       animations.push(
         overlay.animate(
-          [
-            { transform: "translate3d(0, 0, 0)" },
-            { transform: outgoingTo },
-          ],
+          [{ transform: "translate3d(0, 0, 0)" }, { transform: outgoingTo }],
           options,
         ),
       );
@@ -411,7 +407,8 @@ export function SlideNavigationProvider({
         case "End": {
           if (editor.getSelectedShapeIds().length > 0) return;
           const pages = editor.getPages();
-          const targetPage = event.key === "Home" ? pages[0] : pages[pages.length - 1];
+          const targetPage =
+            event.key === "Home" ? pages[0] : pages[pages.length - 1];
           if (!targetPage) return;
           event.preventDefault();
           goToPage(targetPage.id);
@@ -445,7 +442,9 @@ export function SlideNavigationProvider({
             <SlideBackgroundPattern
               style={transition.background}
               isDarkMode={transition.isDarkMode}
-              unit={32 * ((stageEl.clientWidth || PAGE_BOUNDS.w) / PAGE_BOUNDS.w)}
+              unit={
+                32 * ((stageEl.clientWidth || PAGE_BOUNDS.w) / PAGE_BOUNDS.w)
+              }
             />
             {transition.snapshot ? (
               <img
@@ -455,12 +454,11 @@ export function SlideNavigationProvider({
                 className="absolute inset-0 h-full w-full object-contain"
               />
             ) : null}
-            <img
-              src="/watermark.png"
-              alt=""
-              draggable={false}
-              style={SLIDE_WATERMARK_STYLE}
-            />
+            {Watermark ? (
+              <div style={SLIDE_WATERMARK_STYLE}>
+                <Watermark />
+              </div>
+            ) : null}
           </div>,
           stageEl,
         )

@@ -6,7 +6,7 @@ import {
   useEditor,
   useValue,
   type TLGeoShapeGeoStyle,
-} from "@mlsmart/editor";
+} from "@draw-editor/core";
 import {
   ArrowUpRight,
   Circle,
@@ -27,15 +27,13 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { PAGE_BOUNDS } from "./slide-utils";
+} from "../ui/dropdown-menu";
+import type { SlideLayoutMode } from "../layout-constants";
+import { PAGE_BOUNDS } from "../slides/slide-utils";
 
-const BUTTON_BASE =
-  "flex size-9 shrink-0 items-center justify-center rounded-full transition-colors outline-none focus-visible:ring-2 focus-visible:ring-neutral-400 disabled:pointer-events-none disabled:opacity-40 @min-[1024px]:size-10";
 const BUTTON_IDLE =
   "text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900";
 const BUTTON_ACTIVE = "bg-neutral-900 text-white shadow-sm";
-const ICON = "size-[18px] @min-[1024px]:size-5";
 
 const GEO_SHAPES: {
   value: TLGeoShapeGeoStyle;
@@ -51,8 +49,13 @@ const GEO_SHAPES: {
 
 export function ToolRail({
   portalContainer,
+  layout,
+  dense = false,
 }: {
   portalContainer?: HTMLElement | null;
+  layout: SlideLayoutMode;
+  /** Short landscape viewports: shrink buttons so the tall pill fits. */
+  dense?: boolean;
 }) {
   const editor = useEditor();
   const activeTool = useValue(
@@ -61,6 +64,17 @@ export function ToolRail({
     [editor],
   );
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const isSide = layout === "side";
+  const BUTTON_BASE = [
+    "flex shrink-0 items-center justify-center rounded-full transition-colors outline-none focus-visible:ring-2 focus-visible:ring-neutral-400 disabled:pointer-events-none disabled:opacity-40",
+    isSide ? (dense ? "size-8" : "size-9 @min-[1024px]:size-10") : "size-9",
+  ].join(" ");
+  const ICON = isSide
+    ? dense
+      ? "size-4"
+      : "size-[18px] @min-[1024px]:size-5"
+    : "size-[18px]";
 
   const selectTool = (tool: string) => {
     editor.setCurrentTool(tool);
@@ -85,8 +99,20 @@ export function ToolRail({
   };
 
   return (
-    <div className="pointer-events-none absolute bottom-0 right-2 top-0 z-10 flex items-center py-2 @min-[1024px]:right-2.5 @min-[1024px]:py-3">
-      <div className="pointer-events-auto flex max-h-full flex-col items-center gap-0.5 overflow-y-auto rounded-full border border-black/5 bg-white/95 p-1 shadow-[0_10px_35px_rgba(15,23,42,0.16)] backdrop-blur [scrollbar-width:none] @min-[1024px]:p-1.5 [&::-webkit-scrollbar]:hidden">
+    <div
+      className={
+        isSide
+          ? "pointer-events-none absolute bottom-0 right-2 top-12 z-10 flex items-center py-2 @min-[1024px]:right-2.5 @min-[1024px]:top-14 @min-[1024px]:py-3"
+          : "pointer-events-none absolute bottom-[72px] left-0 right-0 z-10 flex justify-center px-2"
+      }
+    >
+      <div
+        className={
+          isSide
+            ? "pointer-events-auto flex max-h-full flex-col items-center gap-0.5 overflow-y-auto rounded-full border border-black/5 bg-white/95 p-1 shadow-[0_10px_35px_rgba(15,23,42,0.16)] backdrop-blur [scrollbar-width:none] @min-[1024px]:p-1.5 [&::-webkit-scrollbar]:hidden"
+            : "pointer-events-auto flex max-w-full flex-row items-center gap-0.5 overflow-x-auto rounded-full border border-black/5 bg-white/95 p-1.5 shadow-[0_10px_35px_rgba(15,23,42,0.16)] backdrop-blur [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        }
+      >
         <button
           type="button"
           title="Select"
@@ -131,7 +157,7 @@ export function ToolRail({
           </DropdownMenuTrigger>
           <DropdownMenuContent
             container={portalContainer}
-            side="left"
+            side={isSide ? "left" : "top"}
             align="center"
             sideOffset={10}
             className="min-w-40 rounded-xl p-1.5"
@@ -182,7 +208,13 @@ export function ToolRail({
           <Eraser className={ICON} strokeWidth={1.9} />
         </button>
 
-        <div className="my-0.5 h-px w-5 shrink-0 bg-neutral-200 @min-[1024px]:my-1 @min-[1024px]:w-6" />
+        <div
+          className={
+            isSide
+              ? "my-0.5 h-px w-5 shrink-0 bg-neutral-200 @min-[1024px]:my-1 @min-[1024px]:w-6"
+              : "mx-0.5 h-5 w-px shrink-0 bg-neutral-200"
+          }
+        />
 
         <button
           type="button"

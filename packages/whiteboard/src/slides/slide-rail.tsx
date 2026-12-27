@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Box, useEditor, useValue } from "@mlsmart/editor";
-import type { TLPage, TLPageId } from "@mlsmart/editor";
+import { useEffect, useRef, useState } from "react";
+import { Box, useEditor, useValue } from "@draw-editor/core";
+import type { TLPage, TLPageId } from "@draw-editor/core";
 import { Plus, X } from "lucide-react";
 import { SlideBackgroundPattern } from "./slide-backgrounds";
+import type { SlideLayoutMode } from "../layout-constants";
 import { useSlideNavigation } from "./slide-navigation";
 import {
   PAGE_BOUNDS,
@@ -76,6 +77,7 @@ function SlideThumbnail({
   isCurrent,
   canDelete,
   readOnly,
+  layout,
   onDragStartItem,
   onDragOverItem,
   onDropItem,
@@ -85,6 +87,7 @@ function SlideThumbnail({
   isCurrent: boolean;
   canDelete: boolean;
   readOnly: boolean;
+  layout: SlideLayoutMode;
   onDragStartItem: (index: number) => void;
   onDragOverItem: (index: number) => void;
   onDropItem: (index: number) => void;
@@ -97,7 +100,10 @@ function SlideThumbnail({
 
   return (
     <div
-      className="group relative w-[84px] shrink-0 @min-[640px]:w-[92px] @min-[1024px]:w-full"
+      className={[
+        "group relative",
+        layout === "side" ? "w-full" : "w-[84px] shrink-0",
+      ].join(" ")}
       onDragOver={(e) => {
         if (readOnly) return;
         e.preventDefault();
@@ -169,7 +175,7 @@ function SlideThumbnail({
             e.stopPropagation();
             editor.deletePage(page.id);
           }}
-          className="absolute right-1 top-1 z-20 flex h-5 w-5 items-center justify-center rounded-full bg-white/95 text-neutral-600 opacity-100 shadow transition hover:bg-red-50 hover:text-red-600 @min-[1024px]:opacity-0 @min-[1024px]:group-hover:opacity-100 @min-[1024px]:focus-visible:opacity-100"
+          className="absolute right-1 top-1 z-20 flex h-5 w-5 items-center justify-center rounded-full bg-white/95 text-neutral-600 shadow transition hover:bg-red-50 hover:text-red-600"
         >
           <X className="size-3" strokeWidth={2.5} />
         </button>
@@ -178,7 +184,13 @@ function SlideThumbnail({
   );
 }
 
-export function SlideRail({ readOnly = false }: { readOnly?: boolean }) {
+export function SlideRail({
+  readOnly = false,
+  layout,
+}: {
+  readOnly?: boolean;
+  layout: SlideLayoutMode;
+}) {
   const editor = useEditor();
   const pages = useValue("slide-rail-pages", () => editor.getPages(), [editor]);
   const currentPageId = useValue(
@@ -187,13 +199,48 @@ export function SlideRail({ readOnly = false }: { readOnly?: boolean }) {
     [editor],
   );
   const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
+  const railRef = useRef<HTMLElement>(null);
+
+  // Keep the active slide visible when navigating or adding slides in a
+  // scrollable rail/strip, without letting scrollIntoView move ancestors.
+  useEffect(() => {
+    const rail = railRef.current;
+    if (!rail) return;
+    const active = rail.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!active) return;
+    const railRect = rail.getBoundingClientRect();
+    const activeRect = active.getBoundingClientRect();
+    if (layout === "side") {
+      if (activeRect.top < railRect.top) {
+        rail.scrollTop -= railRect.top - activeRect.top + 8;
+      } else if (activeRect.bottom > railRect.bottom) {
+        rail.scrollTop += activeRect.bottom - railRect.bottom + 8;
+      }
+    } else if (activeRect.left < railRect.left) {
+      rail.scrollLeft -= railRect.left - activeRect.left + 8;
+    } else if (activeRect.right > railRect.right) {
+      rail.scrollLeft += activeRect.right - railRect.right + 8;
+    }
+  }, [currentPageId, layout, pages.length]);
 
   return (
     <aside
+      ref={railRef}
       aria-label="Slides"
-      className="pointer-events-auto absolute left-3 right-[62px] top-[56px] z-10 flex flex-col overflow-x-auto overflow-y-hidden [scrollbar-width:none] @min-[1024px]:bottom-2 @min-[1024px]:left-4 @min-[1024px]:right-auto @min-[1024px]:top-16 @min-[1024px]:w-[124px] @min-[1024px]:items-center @min-[1024px]:overflow-x-hidden @min-[1024px]:overflow-y-auto @min-[1024px]:py-1 [&::-webkit-scrollbar]:hidden"
+      className={[
+        "pointer-events-auto absolute z-10 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+        layout === "side"
+          ? "bottom-0 left-0 top-12 flex w-[92px] flex-col items-center overflow-x-hidden overflow-y-auto px-2 py-2 @min-[1024px]:top-14"
+          : "bottom-0 left-0 right-0 flex h-16 items-center overflow-x-auto overflow-y-hidden",
+      ].join(" ")}
     >
-      <div className="my-auto flex w-max flex-row gap-2 px-0.5 py-0.5 @min-[1024px]:w-full @min-[1024px]:flex-col @min-[1024px]:items-center @min-[1024px]:px-0 @min-[1024px]:py-0">
+      <div
+        className={
+          layout === "side"
+            ? "my-auto flex w-full flex-col items-center gap-2"
+            : "mx-auto flex w-max flex-row items-center gap-2 px-2"
+        }
+      >
         {pages.map((page, idx) => (
           <SlideThumbnail
             key={page.id}
@@ -202,6 +249,7 @@ export function SlideRail({ readOnly = false }: { readOnly?: boolean }) {
             isCurrent={page.id === currentPageId}
             canDelete={pages.length > 1}
             readOnly={readOnly}
+            layout={layout}
             onDragStartItem={setDraggedIndex}
             onDragOverItem={() => {}}
             onDropItem={(dropIndex) => {
@@ -218,7 +266,10 @@ export function SlideRail({ readOnly = false }: { readOnly?: boolean }) {
             title="Add slide"
             aria-label="Add slide"
             onClick={() => createSlide(editor)}
-            className="pointer-events-auto flex aspect-video w-[84px] shrink-0 items-center justify-center rounded-[10px] border-2 border-dashed border-neutral-400/60 bg-white/40 text-neutral-600 transition hover:border-neutral-600 hover:bg-white @min-[640px]:w-[92px] @min-[1024px]:w-full"
+            className={[
+              "pointer-events-auto flex aspect-video shrink-0 items-center justify-center rounded-[10px] border-2 border-dashed border-neutral-400/60 bg-white/40 text-neutral-600 transition hover:border-neutral-600 hover:bg-white",
+              layout === "side" ? "w-full" : "w-[84px]",
+            ].join(" ")}
           >
             <Plus className="size-5" strokeWidth={2} />
           </button>

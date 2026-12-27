@@ -3,8 +3,8 @@ import type {
   TLDrawShape,
   TLHighlightShape,
   TLGeoShape,
-} from "@mlsmart/editor";
-import { b64Vecs } from "@mlsmart/editor";
+} from "@draw-editor/core";
+import { b64Vecs } from "@draw-editor/core";
 import { PAGE_BOUNDS } from "./slide-utils";
 
 function clamp(val: number, min: number, max: number) {

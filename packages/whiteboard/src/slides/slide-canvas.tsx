@@ -1,7 +1,8 @@
 import type { CSSProperties } from "react";
-import { useEditor, useValue } from "@mlsmart/editor";
+import { useEditor, useValue } from "@draw-editor/core";
 import { PAGE_BOUNDS, resolveSlideBackground } from "./slide-utils";
 import { SlideBackgroundPattern } from "./slide-backgrounds";
+import { useBrand } from "../brand";
 
 /** Watermark placement in page pixels; mirrored as percentages in the transition overlay. */
 export const SLIDE_WATERMARK_STYLE: CSSProperties = {
@@ -17,6 +18,7 @@ export const SLIDE_WATERMARK_STYLE: CSSProperties = {
 
 export function SlideOnTheCanvas() {
   const editor = useEditor();
+  const { watermark: Watermark } = useBrand();
   const isDarkMode = useValue(
     "slide-is-dark-mode",
     () => editor.user.getIsDarkMode(),
@@ -47,12 +49,11 @@ export function SlideOnTheCanvas() {
         isDarkMode={isDarkMode}
         unit={32}
       />
-      <img
-        src="/watermark.png"
-        alt=""
-        draggable={false}
-        style={SLIDE_WATERMARK_STYLE}
-      />
+      {Watermark ? (
+        <div style={SLIDE_WATERMARK_STYLE}>
+          <Watermark />
+        </div>
+      ) : null}
     </div>
   );
 }

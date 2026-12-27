@@ -3,7 +3,7 @@ import {
   type Editor,
   type TLPage,
   type TLPageId,
-} from "@mlsmart/editor";
+} from "@draw-editor/core";
 
 export const PAGE_BOUNDS = { x: 0, y: 0, w: 1920, h: 1080 };
 export const CANVAS_BACKGROUND = "#f2f0eb";

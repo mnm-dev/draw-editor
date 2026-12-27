@@ -1,7 +1,7 @@
 "use client";
 
 import { useLayoutEffect } from "react";
-import { useEditor, useValue } from "@mlsmart/editor";
+import { useEditor, useValue } from "@draw-editor/core";
 import { PAGE_BOUNDS } from "./slide-utils";
 
 /**

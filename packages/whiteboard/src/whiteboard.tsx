@@ -1,21 +1,21 @@
-"use client";
-
-import { useCallback, useLayoutEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
-import { Tldraw, type Editor, type TLComponents } from "@mlsmart/editor";
-import { SlideCameraController } from "./camera-controller";
-import { WhiteboardContextMenu } from "./context-menu";
 import {
-  getSlideStageRect,
-  type SlideStageRect,
-} from "./layout-constants";
-import { SlideOnTheCanvas } from "./slide-canvas";
-import { installSlideConstraints } from "./slide-constraints";
-import { SlideNavigationProvider } from "./slide-navigation";
-import { SlideRail } from "./slide-rail";
-import { ToolRail } from "./tool-rail";
-import { BrandHeader, TopRightMenu } from "./top-bar";
-import "./styles.css";
+  useCallback,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+import { createPortal } from "react-dom";
+import { Tldraw, type Editor, type TLComponents } from "@draw-editor/core";
+import { SlideCameraController } from "./slides/camera-controller";
+import { WhiteboardContextMenu } from "./chrome/context-menu";
+import { getSlideStageRect, type SlideStageRect } from "./layout-constants";
+import { SlideOnTheCanvas } from "./slides/slide-canvas";
+import { installSlideConstraints } from "./slides/slide-constraints";
+import { SlideNavigationProvider } from "./slides/slide-navigation";
+import { SlideRail } from "./slides/slide-rail";
+import { ToolRail } from "./chrome/tool-rail";
+import { BrandHeader, TopRightMenu } from "./chrome/top-bar";
 
 function SlideLoadingScreen() {
   return <div className="tl-loading" aria-hidden />;
@@ -35,17 +35,29 @@ const TL_OPTIONS = {
 // these props change by reference on re-render.
 const EMPTY_RECORDS = {};
 
-interface Props {
+export interface WhiteboardProps {
   readOnly?: boolean;
+  /** Persistence key passed to the underlying tldraw store. */
+  persistenceKey?: string;
+  /** Called once the editor is mounted and slide constraints are installed. */
+  onMount?: (editor: Editor) => void;
+  /** Extra UI rendered inside the whiteboard chrome (has editor + slide context). */
+  children?: ReactNode;
 }
 
-export default function WhiteboardEditor({ readOnly = false }: Props) {
+export function Whiteboard({
+  readOnly = false,
+  persistenceKey = "1234567",
+  onMount,
+  children,
+}: WhiteboardProps) {
   const shellRef = useRef<HTMLDivElement>(null);
   const stageContentRef = useRef<HTMLDivElement>(null);
   const [rect, setRect] = useState<SlideStageRect | null>(null);
   const [stageEl, setStageEl] = useState<HTMLDivElement | null>(null);
   const [chromeRoot, setChromeRoot] = useState<HTMLDivElement | null>(null);
   const [cameraReady, setCameraReady] = useState(false);
+  const [denseSideChrome, setDenseSideChrome] = useState(false);
 
   const handleCameraReady = useCallback(() => setCameraReady(true), []);
 
@@ -55,11 +67,17 @@ export default function WhiteboardEditor({ readOnly = false }: Props) {
     if (!el) return;
 
     const measure = () => {
-      const next = getSlideStageRect(el.clientWidth, el.clientHeight);
+      const next = getSlideStageRect(
+        el.clientWidth,
+        el.clientHeight,
+        !readOnly,
+      );
+      if (!next) return;
+      setDenseSideChrome(next.layout === "side" && el.clientHeight < 480);
       setRect((prev) => {
-        if (!next) return prev;
         if (
           prev &&
+          prev.layout === next.layout &&
           Math.abs(prev.left - next.left) < 0.5 &&
           Math.abs(prev.top - next.top) < 0.5 &&
           Math.abs(prev.width - next.width) < 0.5 &&
@@ -75,7 +93,7 @@ export default function WhiteboardEditor({ readOnly = false }: Props) {
     const observer = new ResizeObserver(measure);
     observer.observe(el);
     return () => observer.disconnect();
-  }, []);
+  }, [readOnly]);
 
   const handleMount = useCallback(
     (editor: Editor) => {
@@ -87,8 +105,9 @@ export default function WhiteboardEditor({ readOnly = false }: Props) {
           wheelBehavior: "none",
         });
       }
+      onMount?.(editor);
     },
-    [readOnly],
+    [readOnly, onMount],
   );
 
   return (
@@ -115,7 +134,7 @@ export default function WhiteboardEditor({ readOnly = false }: Props) {
           >
             <Tldraw
               className="padlet-editor"
-              persistenceKey="1234567"
+              persistenceKey={persistenceKey}
               records={EMPTY_RECORDS}
               components={SLIDE_COMPONENTS}
               options={TL_OPTIONS}
@@ -134,15 +153,20 @@ export default function WhiteboardEditor({ readOnly = false }: Props) {
                         portalContainer={chromeRoot}
                         readOnly={readOnly}
                       />
-                      <SlideRail readOnly={readOnly} />
+                      <SlideRail readOnly={readOnly} layout={rect.layout} />
                       {!readOnly ? (
-                        <ToolRail portalContainer={chromeRoot} />
+                        <ToolRail
+                          portalContainer={chromeRoot}
+                          layout={rect.layout}
+                          dense={denseSideChrome}
+                        />
                       ) : null}
                       <SlideCameraController
                         width={rect.width}
                         onReady={handleCameraReady}
                       />
                       <WhiteboardContextMenu portalContainer={chromeRoot} />
+                      {children}
                     </SlideNavigationProvider>,
                     chromeRoot,
                   )
@@ -158,3 +182,5 @@ export default function WhiteboardEditor({ readOnly = false }: Props) {
     </div>
   );
 }
+
+export default Whiteboard;

@@ -1,6 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { createPortal } from "react-dom";
 import {
   Copy,
@@ -16,7 +22,7 @@ import {
   useMenuClipboardEvents,
   useValue,
   type TLUiEventSource,
-} from "@mlsmart/editor";
+} from "@draw-editor/core";
 
 interface ContextMenuState {
   /** Position relative to the whiteboard shell. */

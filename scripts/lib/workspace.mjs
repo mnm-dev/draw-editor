@@ -34,6 +34,12 @@ const PACKAGE_CONFIG = {
     versionEnv: "EDITOR_VERSION",
     assets: CORE_ASSETS,
   },
+  "@mlsmart/whiteboard": {
+    outDir: "whiteboard",
+    tagPrefix: "whiteboard-v",
+    versionEnv: "WHITEBOARD_VERSION",
+    assets: CORE_ASSETS,
+  },
 };
 
 export function readJson(path) {

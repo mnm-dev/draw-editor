@@ -1,5 +1,4 @@
-@import "@mlsmart/editor/styles.css";
-
+@import "@draw-editor/core/styles.css";
 /* Whiteboard shell: soft warm backdrop behind the fixed slide. */
 .whiteboard-shell {
   background-color: #f2f0eb;

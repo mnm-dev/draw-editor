@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { useEditor, useValue } from "@mlsmart/editor";
+import { useEditor, useValue } from "@draw-editor/core";
 import {
   Copy,
   LoaderCircle,
@@ -20,8 +20,8 @@ import {
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { SLIDE_BACKGROUND_OPTIONS } from "./slide-backgrounds";
+} from "../ui/dropdown-menu";
+import { SLIDE_BACKGROUND_OPTIONS } from "../slides/slide-backgrounds";
 import {
   deleteSlide,
   duplicateSlide,
@@ -30,18 +30,17 @@ import {
   setAllPagesSlideBackground,
   setPageSlideBackground,
   type SlideBackgroundStyle,
-} from "./slide-utils";
+} from "../slides/slide-utils";
+import { useBrand } from "../brand";
 
 export function BrandHeader() {
+  const { logo: Logo } = useBrand();
+  if (!Logo) return null;
+
   return (
     <div className="pointer-events-auto absolute left-3 top-3 z-10 @min-[1024px]:left-4 @min-[1024px]:top-4">
       <div className="flex h-9 items-center gap-2 @min-[1024px]:h-10">
-        <img
-          src="/logo.png"
-          alt="Draw Editor"
-          draggable={false}
-          className="h-5 w-auto object-contain @min-[1024px]:h-6"
-        />
+        <Logo />
       </div>
     </div>
   );
@@ -55,6 +54,7 @@ export function TopRightMenu({
   readOnly?: boolean;
 }) {
   const editor = useEditor();
+  const { icon: Icon } = useBrand();
   const pages = useValue("top-menu-pages", () => editor.getPages(), [editor]);
   const currentPageId = useValue(
     "top-menu-current-page",
@@ -107,7 +107,10 @@ export function TopRightMenu({
             aria-label="Open menu"
             className="flex size-9 items-center justify-center rounded-full bg-white/90 text-neutral-700 shadow-sm ring-1 ring-black/5 backdrop-blur transition-colors outline-none hover:bg-white hover:text-neutral-900 focus-visible:ring-2 focus-visible:ring-neutral-400 data-popup-open:bg-white data-popup-open:text-neutral-900 @min-[1024px]:size-10"
           >
-            <Menu className="size-[18px] @min-[1024px]:size-5" strokeWidth={2} />
+            <Menu
+              className="size-[18px] @min-[1024px]:size-5"
+              strokeWidth={2}
+            />
           </DropdownMenuTrigger>
           <DropdownMenuContent
             container={portalContainer}
@@ -118,11 +121,7 @@ export function TopRightMenu({
           >
             <div className="flex items-center gap-2.5 px-1.5 py-2">
               <div className="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-full bg-neutral-100 ring-1 ring-black/5">
-                <img
-                  src="/icon.png"
-                  alt=""
-                  className="h-full w-full object-cover"
-                />
+                {Icon ? <Icon /> : null}
               </div>
               <div className="min-w-0">
                 <p className="truncate text-sm font-semibold leading-tight text-neutral-900">
