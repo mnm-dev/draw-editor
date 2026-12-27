@@ -1,6 +1,6 @@
 "use client";
 
-import Whiteboard from "@mlsmart/whiteboard";
+import Whiteboard, { DefaultUserMenu } from "@mlsmart/whiteboard";
 import "@mlsmart/whiteboard/styles.css";
 
 function Logo() {
@@ -37,7 +37,9 @@ export default function WhiteboardHost({
   return (
     <Whiteboard
       readOnly={readOnly}
+      persistenceKey="1234567"
       brand={{ logo: Logo, icon: Avatar, watermark: Watermark }}
+      components={{ UserMenu: DefaultUserMenu }}
     />
   );
 }

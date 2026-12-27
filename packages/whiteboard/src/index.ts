@@ -14,6 +14,18 @@ export {
 } from "./slides/slide-utils";
 export type { SlideBackgroundStyle } from "./slides/slide-utils";
 
+// Chrome component overrides (mirrors @draw-editor/core TLUiComponents).
+export {
+  WhiteboardComponentsProvider,
+  useWhiteboardComponents,
+} from "./chrome/components";
+export type {
+  WhiteboardComponents,
+  WhiteboardComponentsProviderProps,
+  UserMenuProps,
+} from "./chrome/components";
+export { DefaultUserMenu } from "./chrome/default-user-menu";
+
 // Minimal @draw-editor/core surface needed to build custom components and
 // hooks against the whiteboard from the host app.
 export { useEditor, useValue } from "@draw-editor/core";

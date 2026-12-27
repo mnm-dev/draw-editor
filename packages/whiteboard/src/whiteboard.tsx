@@ -16,6 +16,10 @@ import { SlideNavigationProvider } from "./slides/slide-navigation";
 import { SlideRail } from "./slides/slide-rail";
 import { ToolRail } from "./chrome/tool-rail";
 import { BrandHeader, TopRightMenu } from "./chrome/top-bar";
+import {
+  WhiteboardComponentsProvider,
+  type WhiteboardComponents,
+} from "./chrome/components";
 
 function SlideLoadingScreen() {
   return <div className="tl-loading" aria-hidden />;
@@ -43,13 +47,16 @@ export interface WhiteboardProps {
   onMount?: (editor: Editor) => void;
   /** Extra UI rendered inside the whiteboard chrome (has editor + slide context). */
   children?: ReactNode;
+  /** Structural chrome overrides (e.g. `UserMenu`). Defaults to `null` slots. */
+  components?: WhiteboardComponents;
 }
 
 export function Whiteboard({
-  readOnly = false,
-  persistenceKey = "1234567",
+  readOnly,
+  persistenceKey,
   onMount,
   children,
+  components,
 }: WhiteboardProps) {
   const shellRef = useRef<HTMLDivElement>(null);
   const stageContentRef = useRef<HTMLDivElement>(null);
@@ -111,75 +118,74 @@ export function Whiteboard({
   );
 
   return (
-    <div
-      ref={shellRef}
-      tabIndex={-1}
-      className="@container whiteboard-shell relative isolate h-full w-full overflow-hidden outline-none"
-    >
-      {rect ? (
-        <div
-          ref={setStageEl}
-          className="absolute overflow-hidden rounded-[8px] bg-white shadow-[0_18px_50px_rgba(15,23,42,0.12),0_2px_6px_rgba(15,23,42,0.06)] ring-1 ring-black/5"
-          style={{
-            left: rect.left,
-            top: rect.top,
-            width: rect.width,
-            height: rect.height,
-          }}
-        >
-          <div
-            ref={stageContentRef}
-            className="absolute inset-0"
-            style={{ visibility: cameraReady ? "visible" : "hidden" }}
-          >
-            <Tldraw
-              className="padlet-editor"
-              persistenceKey={persistenceKey}
-              records={EMPTY_RECORDS}
-              components={SLIDE_COMPONENTS}
-              options={TL_OPTIONS}
-              onMount={handleMount}
-              hideUi
-            >
-              {chromeRoot
-                ? createPortal(
-                    <SlideNavigationProvider
-                      shellRef={shellRef}
-                      stageContentRef={stageContentRef}
-                      stageEl={stageEl}
-                    >
-                      <BrandHeader />
-                      <TopRightMenu
-                        portalContainer={chromeRoot}
-                        readOnly={readOnly}
-                      />
-                      <SlideRail readOnly={readOnly} layout={rect.layout} />
-                      {!readOnly ? (
-                        <ToolRail
-                          portalContainer={chromeRoot}
-                          layout={rect.layout}
-                          dense={denseSideChrome}
-                        />
-                      ) : null}
-                      <SlideCameraController
-                        width={rect.width}
-                        onReady={handleCameraReady}
-                      />
-                      <WhiteboardContextMenu portalContainer={chromeRoot} />
-                      {children}
-                    </SlideNavigationProvider>,
-                    chromeRoot,
-                  )
-                : null}
-            </Tldraw>
-          </div>
-        </div>
-      ) : null}
+    <WhiteboardComponentsProvider components={components}>
       <div
-        ref={setChromeRoot}
-        className="pointer-events-none absolute inset-0 z-20 select-none"
-      />
-    </div>
+        ref={shellRef}
+        tabIndex={-1}
+        className="@container whiteboard-shell relative isolate h-full w-full overflow-hidden outline-none"
+      >
+        {rect ? (
+          <div
+            ref={setStageEl}
+            className="absolute overflow-hidden rounded-[8px] bg-white shadow-[0_18px_50px_rgba(15,23,42,0.12),0_2px_6px_rgba(15,23,42,0.06)] ring-1 ring-black/5"
+            style={{
+              left: rect.left,
+              top: rect.top,
+              width: rect.width,
+              height: rect.height,
+            }}
+          >
+            <div
+              ref={stageContentRef}
+              className="absolute inset-0"
+              style={{ visibility: cameraReady ? "visible" : "hidden" }}
+            >
+              <Tldraw
+                className="padlet-editor"
+                persistenceKey={persistenceKey}
+                records={EMPTY_RECORDS}
+                components={SLIDE_COMPONENTS}
+                options={TL_OPTIONS}
+                onMount={handleMount}
+                hideUi
+              >
+                {chromeRoot
+                  ? createPortal(
+                      <SlideNavigationProvider
+                        shellRef={shellRef}
+                        stageContentRef={stageContentRef}
+                        stageEl={stageEl}
+                      >
+                        <BrandHeader />
+                        <TopRightMenu portalContainer={chromeRoot} />
+                        <SlideRail readOnly={readOnly} layout={rect.layout} />
+                        {!readOnly ? (
+                          <ToolRail
+                            portalContainer={chromeRoot}
+                            layout={rect.layout}
+                            dense={denseSideChrome}
+                          />
+                        ) : null}
+                        <SlideCameraController
+                          width={rect.width}
+                          onReady={handleCameraReady}
+                        />
+                        <WhiteboardContextMenu portalContainer={chromeRoot} />
+                        {children}
+                      </SlideNavigationProvider>,
+                      chromeRoot,
+                    )
+                  : null}
+              </Tldraw>
+            </div>
+          </div>
+        ) : null}
+        <div
+          ref={setChromeRoot}
+          className="pointer-events-none absolute inset-0 z-20 select-none"
+        />
+      </div>
+    </WhiteboardComponentsProvider>
   );
 }
 

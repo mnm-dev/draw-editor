@@ -97,6 +97,47 @@ export default function Host() {
 | `icon`      | Avatar in the top-right menu header       | `ComponentType \| null` |
 | `watermark` | On the slide and during slide transitions | `ComponentType \| null` |
 
+## Chrome overrides
+
+Structural chrome slots mirror `@draw-editor/core`'s `TLUiComponents`: each
+slot is a component reference, `null` hides it, and host values are merged over
+the package defaults. The slots are:
+
+| Slot       | Where it renders     | Default                       |
+| ---------- | -------------------- | ----------------------------- |
+| `UserMenu` | Top-right corner     | `null` (nothing renders)      |
+
+The package no longer ships a hardcoded account menu. Supply your own via the
+`components` prop (again from a client component):
+
+```tsx
+"use client";
+
+import Whiteboard from "@mlsmart/whiteboard";
+
+function UserMenu({ readOnly }: { readOnly?: boolean }) {
+  return <YourAccountDropdown readOnly={readOnly} />;
+}
+
+export default function Host() {
+  return <Whiteboard components={{ UserMenu }} />;
+}
+```
+
+The previous built-in menu (avatar, name, save status, rename/duplicate/
+background/delete slide actions) is still exported as `DefaultUserMenu` for
+reference, or to opt back into:
+
+```tsx
+import Whiteboard, { DefaultUserMenu } from "@mlsmart/whiteboard";
+
+<Whiteboard components={{ UserMenu: DefaultUserMenu }} />
+```
+
+`UserMenu` receives `{ portalContainer, readOnly }` — `portalContainer` is the
+chrome overlay element dropdowns should portal into (to escape the slide
+stage's overflow/transform clipping).
+
 ## API
 
 ```ts
@@ -108,6 +149,17 @@ interface WhiteboardProps {
   onMount?: (editor: Editor) => void;
   /** Extra UI rendered inside the whiteboard chrome. */
   children?: React.ReactNode;
+  /** Structural chrome overrides (e.g. `UserMenu`). */
+  components?: WhiteboardComponents;
+}
+
+interface WhiteboardComponents {
+  UserMenu?: ComponentType<UserMenuProps> | null;
+}
+
+interface UserMenuProps {
+  portalContainer?: HTMLElement | null;
+  readOnly?: boolean;
 }
 
 interface EditorProps extends WhiteboardProps {
@@ -123,10 +175,12 @@ interface EditorProps extends WhiteboardProps {
 
 Exports: `Whiteboard` (default `Editor`), `WhiteboardProps`, `EditorProps`,
 `BrandProvider`, `useBrand`, `BrandContextType`, `useSlideNavigation`,
-`PAGE_BOUNDS`, `SLIDE_BACKGROUND_STYLES`, `DEFAULT_SLIDE_BACKGROUND`,
-`SLIDE_BACKGROUND_UNIT`, `SlideBackgroundStyle`, plus the minimal
-`@draw-editor/core` surface needed to build custom components and hooks:
-`useEditor`, `useValue`, `Editor`, `TLPage`, `TLPageId`.
+`WhiteboardComponentsProvider`, `useWhiteboardComponents`,
+`WhiteboardComponents`, `WhiteboardComponentsProviderProps`, `UserMenuProps`,
+`DefaultUserMenu`, `PAGE_BOUNDS`, `SLIDE_BACKGROUND_STYLES`,
+`DEFAULT_SLIDE_BACKGROUND`, `SLIDE_BACKGROUND_UNIT`, `SlideBackgroundStyle`,
+plus the minimal `@draw-editor/core` surface needed to build custom components
+and hooks: `useEditor`, `useValue`, `Editor`, `TLPage`, `TLPageId`.
 
 ## Local builds
 
