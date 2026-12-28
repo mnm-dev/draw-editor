@@ -5,6 +5,9 @@ import {
   useContext,
   useMemo,
 } from "react";
+import { DefaultMenuGroups } from "./default-menu-groups";
+import { DefaultUndoRedo } from "./default-undo-redo";
+import { DefaultToolbar } from "./default-tool-bar";
 
 /**
  * Props shared by the top-right user-menu slot. `portalContainer` is the
@@ -13,8 +16,9 @@ import {
  */
 export interface UserMenuProps {
   portalContainer?: HTMLElement | null;
-  readOnly?: boolean;
 }
+
+/** Props for the main-menu button groups (e.g. export). */
 
 /**
  * Structural chrome slots the host may override. Mirrors `TLUiComponents` from
@@ -28,13 +32,23 @@ export interface WhiteboardComponents {
    * so nothing renders until the host supplies its own account menu.
    */
   UserMenu?: ComponentType<UserMenuProps> | null;
+  /** Main-menu button groups (export, edit, view, …). */
+  MenuGroups?: ComponentType | null;
+  /** Undo/redo buttons. */
+  UndoRedo?: ComponentType | null;
+
+  ToolBar?: ComponentType | null;
 }
 
-const WhiteboardComponentsContext =
-  createContext<WhiteboardComponents | null>(null);
+const WhiteboardComponentsContext = createContext<WhiteboardComponents | null>(
+  null,
+);
 
 const DEFAULT_COMPONENTS: WhiteboardComponents = {
   UserMenu: null,
+  MenuGroups: DefaultMenuGroups,
+  UndoRedo: DefaultUndoRedo,
+  ToolBar: DefaultToolbar,
 };
 
 export interface WhiteboardComponentsProviderProps {

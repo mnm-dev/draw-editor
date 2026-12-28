@@ -103,9 +103,11 @@ Structural chrome slots mirror `@draw-editor/core`'s `TLUiComponents`: each
 slot is a component reference, `null` hides it, and host values are merged over
 the package defaults. The slots are:
 
-| Slot       | Where it renders     | Default                       |
-| ---------- | -------------------- | ----------------------------- |
-| `UserMenu` | Top-right corner     | `null` (nothing renders)      |
+| Slot         | Where it renders          | Default                          |
+| ------------ | ------------------------- | -------------------------------- |
+| `UserMenu`   | Top-right corner          | `null` (nothing renders)         |
+| `MenuGroups` | Top-right, before the user menu | `DefaultMenuGroups` (export) |
+| `UndoRedo`   | Top-right, before the menu groups | `DefaultUndoRedo`        |
 
 The package no longer ships a hardcoded account menu. Supply your own via the
 `components` prop (again from a client component):
@@ -124,9 +126,10 @@ export default function Host() {
 }
 ```
 
-The previous built-in menu (avatar, name, save status, rename/duplicate/
-background/delete slide actions) is still exported as `DefaultUserMenu` for
-reference, or to opt back into:
+`MenuGroups` and `UndoRedo` default to the built-in components, so they render
+unless you override them with your own component or `null`. The previous
+built-in account menu (avatar, name, save status) is still exported as
+`DefaultUserMenu` for reference, or to opt back into:
 
 ```tsx
 import Whiteboard, { DefaultUserMenu } from "@mlsmart/whiteboard";
@@ -134,9 +137,10 @@ import Whiteboard, { DefaultUserMenu } from "@mlsmart/whiteboard";
 <Whiteboard components={{ UserMenu: DefaultUserMenu }} />
 ```
 
-`UserMenu` receives `{ portalContainer, readOnly }` — `portalContainer` is the
-chrome overlay element dropdowns should portal into (to escape the slide
-stage's overflow/transform clipping).
+`UserMenu` and `MenuGroups` receive `{ portalContainer, readOnly }` —
+`portalContainer` is the chrome overlay element dropdowns should portal into
+(to escape the slide stage's overflow/transform clipping). `UndoRedo` receives
+`{ readOnly }`.
 
 ## API
 
@@ -155,10 +159,21 @@ interface WhiteboardProps {
 
 interface WhiteboardComponents {
   UserMenu?: ComponentType<UserMenuProps> | null;
+  MenuGroups?: ComponentType<MenuGroupsProps> | null;
+  UndoRedo?: ComponentType<UndoRedoProps> | null;
 }
 
 interface UserMenuProps {
   portalContainer?: HTMLElement | null;
+  readOnly?: boolean;
+}
+
+interface MenuGroupsProps {
+  portalContainer?: HTMLElement | null;
+  readOnly?: boolean;
+}
+
+interface UndoRedoProps {
   readOnly?: boolean;
 }
 
@@ -177,7 +192,8 @@ Exports: `Whiteboard` (default `Editor`), `WhiteboardProps`, `EditorProps`,
 `BrandProvider`, `useBrand`, `BrandContextType`, `useSlideNavigation`,
 `WhiteboardComponentsProvider`, `useWhiteboardComponents`,
 `WhiteboardComponents`, `WhiteboardComponentsProviderProps`, `UserMenuProps`,
-`DefaultUserMenu`, `PAGE_BOUNDS`, `SLIDE_BACKGROUND_STYLES`,
+`MenuGroupsProps`, `UndoRedoProps`, `DefaultUserMenu`, `DefaultMenuGroups`,
+`DefaultUndoRedo`, `PAGE_BOUNDS`, `SLIDE_BACKGROUND_STYLES`,
 `DEFAULT_SLIDE_BACKGROUND`, `SLIDE_BACKGROUND_UNIT`, `SlideBackgroundStyle`,
 plus the minimal `@draw-editor/core` surface needed to build custom components
 and hooks: `useEditor`, `useValue`, `Editor`, `TLPage`, `TLPageId`.

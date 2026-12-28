@@ -1,8 +1,4 @@
 @import "@draw-editor/core/styles.css";
-/* Whiteboard shell: soft warm backdrop behind the fixed slide. */
-.whiteboard-shell {
-  background-color: #f2f0eb;
-}
 
 /* The tldraw container *is* the centered slide surface. */
 .padlet-editor.tl-container {

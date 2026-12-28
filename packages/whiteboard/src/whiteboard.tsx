@@ -158,14 +158,12 @@ export function Whiteboard({
                       >
                         <BrandHeader />
                         <TopRightMenu portalContainer={chromeRoot} />
-                        <SlideRail readOnly={readOnly} layout={rect.layout} />
-                        {!readOnly ? (
-                          <ToolRail
-                            portalContainer={chromeRoot}
-                            layout={rect.layout}
-                            dense={denseSideChrome}
-                          />
-                        ) : null}
+                        <SlideRail layout={rect.layout} />
+                        <ToolRail
+                          portalContainer={chromeRoot}
+                          layout={rect.layout}
+                          dense={denseSideChrome}
+                        />
                         <SlideCameraController
                           width={rect.width}
                           onReady={handleCameraReady}

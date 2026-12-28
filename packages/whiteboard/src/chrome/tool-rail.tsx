@@ -30,6 +30,7 @@ import {
 } from "../ui/dropdown-menu";
 import type { SlideLayoutMode } from "../layout-constants";
 import { PAGE_BOUNDS } from "../slides/slide-utils";
+import { useWhiteboardComponents } from "./components";
 
 const BUTTON_IDLE =
   "text-neutral-600 hover:bg-neutral-100 hover:text-neutral-900";
@@ -58,12 +59,17 @@ export function ToolRail({
   dense?: boolean;
 }) {
   const editor = useEditor();
+
+  const { ToolBar } = useWhiteboardComponents();
   const activeTool = useValue(
     "tool-rail-active-tool",
     () => editor.getCurrentToolId(),
     [editor],
   );
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const isReadonly = useValue("isReadonly", () => editor.getIsReadonly(), [
+    editor,
+  ]);
 
   const isSide = layout === "side";
   const BUTTON_BASE = [
@@ -97,23 +103,17 @@ export function ToolRail({
     });
     editor.setCurrentTool("select");
   };
-
+  if (isReadonly) return null;
   return (
     <div
       className={
         isSide
-          ? "pointer-events-none absolute bottom-0 right-2 top-12 z-10 flex items-center py-2 @min-[1024px]:right-2.5 @min-[1024px]:top-14 @min-[1024px]:py-3"
-          : "pointer-events-none absolute bottom-[72px] left-0 right-0 z-10 flex justify-center px-2"
+          ? "absolute bottom-0 right-0 top-12 z-10 flex items-center py-2 @min-[1024px]:top-14 @min-[1024px]:py-3"
+          : "absolute bottom-[72px] left-0 right-0 z-10 flex justify-center px-2"
       }
     >
-      <div
-        className={
-          isSide
-            ? "pointer-events-auto flex max-h-full flex-col items-center gap-0.5 overflow-y-auto rounded-full border border-black/5 bg-white/95 p-1 shadow-[0_10px_35px_rgba(15,23,42,0.16)] backdrop-blur [scrollbar-width:none] @min-[1024px]:p-1.5 [&::-webkit-scrollbar]:hidden"
-            : "pointer-events-auto flex max-w-full flex-row items-center gap-0.5 overflow-x-auto rounded-full border border-black/5 bg-white/95 p-1.5 shadow-[0_10px_35px_rgba(15,23,42,0.16)] backdrop-blur [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-        }
-      >
-        <button
+      {ToolBar && <ToolBar />}
+      {/*  <button
           type="button"
           title="Select"
           aria-label="Select"
@@ -235,8 +235,7 @@ export function ToolRail({
             void insertImage(e.target.files);
             e.target.value = "";
           }}
-        />
-      </div>
+        /> */}
     </div>
   );
 }

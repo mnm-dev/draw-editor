@@ -27,9 +27,7 @@ export function DefaultUserMenu({ portalContainer }: UserMenuProps) {
   return (
     <DropdownMenu open={isOpen} onOpenChange={setIsOpen}>
       <DropdownMenuTrigger
-        title="Menu"
-        aria-label="Open menu"
-        className={cn("p-1 bg-black/10 rounded-full", isOpen && "bg-white/60")}
+        className={cn("p-1 bg-black/10 rounded-full", isOpen && "bg-white/90")}
       >
         <span className="flex size-5 items-center justify-center overflow-hidden rounded-full bg-neutral-100 ring-1 ring-black/5">
           {Icon ? <Icon /> : null}
@@ -37,10 +35,10 @@ export function DefaultUserMenu({ portalContainer }: UserMenuProps) {
       </DropdownMenuTrigger>
       <DropdownMenuContent
         container={portalContainer}
-        align="end"
+        align="start"
         side="bottom"
-        sideOffset={10}
-        className="w-60 bg-white/60"
+        sideOffset={2}
+        className="w-60 bg-white/90"
       >
         <div className="min-w-0 p-2">
           <p className="truncate text-sm font-semibold leading-tight text-neutral-900">

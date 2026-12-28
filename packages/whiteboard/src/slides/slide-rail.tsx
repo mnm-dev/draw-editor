@@ -200,6 +200,9 @@ export function SlideRail({
   );
   const [draggedIndex, setDraggedIndex] = useState<number | null>(null);
   const railRef = useRef<HTMLElement>(null);
+  const isReadonly = useValue("isReadonly", () => editor.getIsReadonly(), [
+    editor,
+  ]);
 
   // Keep the active slide visible when navigating or adding slides in a
   // scrollable rail/strip, without letting scrollIntoView move ancestors.
@@ -223,6 +226,7 @@ export function SlideRail({
     }
   }, [currentPageId, layout, pages.length]);
 
+  if (isReadonly) return null;
   return (
     <aside
       ref={railRef}

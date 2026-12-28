@@ -1,5 +1,6 @@
 "use client";
 
+import { useEditor, useValue } from "@draw-editor/core";
 import { useBrand } from "../brand";
 import { useWhiteboardComponents } from "./components";
 
@@ -17,20 +18,31 @@ export function BrandHeader() {
 }
 
 /**
- * Top-right corner. Renders the overridable `UserMenu` slot (default `null`,
- * so nothing shows until the host supplies its own account menu). When a menu
- * is provided it is positioned here and given the chrome portal container.
+ * Top-right corner. Renders the overridable chrome slots in a row: undo/redo,
+ * main-menu button groups, then the user menu. Each slot defaults per
+ * `WhiteboardComponents` (`UserMenu` → `null`, the rest → their default
+ * components) and is given the chrome portal container where relevant.
  */
 export function TopRightMenu({
   portalContainer,
+  readOnly = false,
 }: {
   portalContainer?: HTMLElement | null;
+  readOnly?: boolean;
 }) {
-  const { UserMenu } = useWhiteboardComponents();
+  const { UserMenu, MenuGroups, UndoRedo } = useWhiteboardComponents();
+
+  const editor = useEditor();
+  const isReadonly = useValue("isReadonly", () => editor.getIsReadonly(), [
+    editor,
+  ]);
+  if (isReadonly) return null;
 
   return (
-    <div className="pointer-events-auto absolute right-6 top-3 z-10">
-      {UserMenu && <UserMenu portalContainer={portalContainer} />}
+    <div className="pointer-events-auto absolute right-6 top-2 z-10 flex items-center gap-2">
+      {UndoRedo ? <UndoRedo /> : null}
+      {MenuGroups ? <MenuGroups /> : null}
+      {UserMenu ? <UserMenu portalContainer={portalContainer} /> : null}
     </div>
   );
 }

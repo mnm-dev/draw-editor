@@ -23,8 +23,12 @@ export type {
   WhiteboardComponents,
   WhiteboardComponentsProviderProps,
   UserMenuProps,
+  MenuGroupsProps,
+  UndoRedoProps,
 } from "./chrome/components";
 export { DefaultUserMenu } from "./chrome/default-user-menu";
+export { DefaultMenuGroups } from "./chrome/default-menu-groups";
+export { DefaultUndoRedo } from "./chrome/default-undo-redo";
 
 // Minimal @draw-editor/core surface needed to build custom components and
 // hooks against the whiteboard from the host app.
