@@ -7,11 +7,10 @@ import { cn } from "cn";
 
 import { DrawMenu } from "./toolbar/draw-menu";
 import { TextMenu } from "./toolbar/text-menu";
-
-const BTN_CLASS = cn(
-  "hover:bg-primary/30 rounded-lg! hover:text-secondary",
-  "data-[active=true]:bg-primary data-[active=true]:text-secondary",
-);
+import { NoteMenu } from "./toolbar/note-menu";
+import { GeoMenu } from "./toolbar/geo-menu";
+import { ToolbarButtonClassName } from "./toolbar/style-options";
+import { ConnectorMenu } from "./toolbar/connector-menu";
 
 export function DefaultToolbar() {
   const editor = useEditor();
@@ -42,7 +41,7 @@ export function DefaultToolbar() {
           type="button"
           variant="ghost"
           size="icon-xl"
-          className={BTN_CLASS}
+          className={ToolbarButtonClassName}
           onClick={() => editor.setCurrentTool("hand")}
           data-active={activeTool === "hand"}
         >
@@ -52,7 +51,7 @@ export function DefaultToolbar() {
           type="button"
           variant="ghost"
           size="icon-xl"
-          className={BTN_CLASS}
+          className={ToolbarButtonClassName}
           onClick={() => editor.setCurrentTool("laser")}
           data-active={activeTool === "laser"}
         >
@@ -67,14 +66,17 @@ export function DefaultToolbar() {
           type="button"
           variant="ghost"
           size="icon-xl"
-          className={BTN_CLASS}
+          className={ToolbarButtonClassName}
           onClick={() => editor.setCurrentTool("select")}
           data-active={activeTool === "select"}
         >
           <MousePointerIcon />
         </Button>
-        <DrawMenu btnClassName={BTN_CLASS} />
-        <TextMenu btnClassName={BTN_CLASS} />
+        <DrawMenu />
+        <TextMenu />
+        <NoteMenu />
+        <GeoMenu />
+        <ConnectorMenu />
       </ButtonGroup>
     </div>
   );

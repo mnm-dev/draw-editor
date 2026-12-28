@@ -59,6 +59,8 @@ export interface WhiteboardProps {
   drawColors?: readonly TLDefaultColorStyle[];
   /** Highlighter colors for the draw-tool menu palette. Defaults to common colors. */
   highlightColors?: readonly TLDefaultColorStyle[];
+  /** Sticky-note colors for the note menu palette. Defaults to common colors. */
+  noteColors?: readonly TLDefaultColorStyle[];
 }
 
 export function Whiteboard({
@@ -69,6 +71,7 @@ export function Whiteboard({
   components,
   drawColors,
   highlightColors,
+  noteColors,
 }: WhiteboardProps) {
   const shellRef = useRef<HTMLDivElement>(null);
   const stageContentRef = useRef<HTMLDivElement>(null);
@@ -131,7 +134,7 @@ export function Whiteboard({
 
   return (
     <WhiteboardComponentsProvider components={components}>
-      <DrawPaletteProvider draw={drawColors} highlight={highlightColors}>
+      <DrawPaletteProvider draw={drawColors} highlight={highlightColors} note={noteColors}>
       <div
         ref={shellRef}
         tabIndex={-1}

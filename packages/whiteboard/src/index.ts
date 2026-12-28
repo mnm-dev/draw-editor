@@ -29,6 +29,7 @@ export {
   useDrawPalette,
   DEFAULT_DRAW_COLORS,
   DEFAULT_HIGHLIGHT_COLORS,
+  DEFAULT_NOTE_COLORS,
 } from "./chrome/palette";
 export type { DrawPalette } from "./chrome/palette";
 export { DefaultUserMenu } from "./chrome/default-user-menu";

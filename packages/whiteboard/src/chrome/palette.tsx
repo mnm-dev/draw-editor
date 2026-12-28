@@ -1,13 +1,7 @@
 "use client";
 
-import {
-  createContext,
-  useContext,
-  useMemo,
-  type ReactNode,
-} from "react";
+import { createContext, useContext, useMemo, type ReactNode } from "react";
 import type { TLDefaultColorStyle } from "@draw-editor/core";
-
 /**
  * Default pen colors shown in the draw-tool menu. Ordered for a familiar
  * "common colors" swatch row.
@@ -15,12 +9,17 @@ import type { TLDefaultColorStyle } from "@draw-editor/core";
 export const DEFAULT_DRAW_COLORS: readonly TLDefaultColorStyle[] = [
   "black",
   "grey",
-  "red",
-  "orange",
-  "yellow",
-  "green",
-  "blue",
+  "light-violet",
   "violet",
+  "blue",
+  "light-blue",
+  "yellow",
+  "orange",
+  "green",
+  "light-green",
+  "light-red",
+  "red",
+  "white",
 ];
 
 /**
@@ -29,33 +28,60 @@ export const DEFAULT_DRAW_COLORS: readonly TLDefaultColorStyle[] = [
  */
 export const DEFAULT_HIGHLIGHT_COLORS: readonly TLDefaultColorStyle[] = [
   "black",
-  "orange",
-  "red",
-  "light-green",
-  "light-blue",
+  "grey",
+  "light-violet",
   "violet",
+  "blue",
+  "light-blue",
+  "yellow",
+  "orange",
+  "green",
+  "light-green",
+  "light-red",
+  "red",
+  "white",
+];
+
+/**
+ * Default sticky-note colors. Names map to the theme's `noteFill` variant, so
+ * `black` renders as the classic yellow note, etc.
+ */
+export const DEFAULT_NOTE_COLORS: readonly TLDefaultColorStyle[] = [
+  "black",
+  "orange",
+  "green",
+  "blue",
+  "light-red",
+  "light-violet",
 ];
 
 export interface DrawPalette {
   draw: readonly TLDefaultColorStyle[];
   highlight: readonly TLDefaultColorStyle[];
+  note: readonly TLDefaultColorStyle[];
 }
 
 const DrawPaletteContext = createContext<DrawPalette>({
   draw: DEFAULT_DRAW_COLORS,
   highlight: DEFAULT_HIGHLIGHT_COLORS,
+  note: DEFAULT_NOTE_COLORS,
 });
 
 export function DrawPaletteProvider({
   draw = DEFAULT_DRAW_COLORS,
   highlight = DEFAULT_HIGHLIGHT_COLORS,
+  note = DEFAULT_NOTE_COLORS,
   children,
 }: {
   draw?: readonly TLDefaultColorStyle[];
   highlight?: readonly TLDefaultColorStyle[];
+  note?: readonly TLDefaultColorStyle[];
   children: ReactNode;
 }) {
-  const value = useMemo(() => ({ draw, highlight }), [draw, highlight]);
+  const value = useMemo(
+    () => ({ draw, highlight, note }),
+    [draw, highlight, note],
+  );
   return (
     <DrawPaletteContext.Provider value={value}>
       {children}

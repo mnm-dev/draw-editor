@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
   DefaultColorStyle,
   getColorValue,
@@ -15,62 +15,33 @@ import {
   DropdownMenuContent,
   DropdownMenuTrigger,
 } from "../../ui/dropdown-menu";
-import { useDrawPalette } from "../palette";
 import { useIsMobile } from "../../hooks/media-query";
+import { DrawColorOptions, ToolbarButtonClassName } from "./style-options";
 
-interface Props {
-  btnClassName?: string;
-}
-
-export function TextMenu({ btnClassName }: Props) {
+export function TextMenu() {
   const editor = useEditor();
-  const { draw: drawColors } = useDrawPalette();
-
   const activeTool = useValue(
-    "draw-menu-active-tool",
+    "text-menu-active-tool",
     () => editor.getCurrentToolId(),
     [editor],
   );
   const themeColors = useValue(
-    "draw-menu-theme-colors",
+    "text-menu-theme-colors",
     () => editor.getCurrentTheme().colors[editor.getColorMode()],
     [editor],
   ) as TLThemeColors;
 
   const isMobile = useIsMobile();
 
-  // Per-tool remembered colors. Both start from the editor's current
-  // next-shape color (`black` by default: dark pen / yellow marker).
-  const initialColor =
-    editor.getStyleForNextShape(DefaultColorStyle) ?? "black";
   const [textColor, setTextColor] = useState<TLDefaultColorStyle>(
-    initialColor as TLDefaultColorStyle,
+    editor.getStyleForNextShape(DefaultColorStyle) ?? "black",
   );
-
-  // Keep the editor's next-shape style in sync with the active tool's
-  // remembered color. Covers menu clicks and keyboard shortcuts (d / h).
-  useEffect(() => {
-    if (activeTool === "text") {
-      editor.setStyleForNextShapes(DefaultColorStyle, textColor);
-    }
-  }, [activeTool, editor]);
 
   const textHex = getColorValue(themeColors, textColor, "solid");
 
   const selectTool = (tool: string) => {
     editor.setCurrentTool(tool);
   };
-
-  const selectToolColor = (color: TLDefaultColorStyle) => {
-    editor.setStyleForNextShapes(DefaultColorStyle, color);
-    if (activeTool === "text") {
-      setTextColor(color);
-    }
-  };
-
-  const paletteColors = drawColors;
-  const paletteVariant = "solid";
-  const paletteSelected = textColor;
 
   return (
     <DropdownMenu>
@@ -80,7 +51,7 @@ export function TextMenu({ btnClassName }: Props) {
             type="button"
             variant="ghost"
             size="icon-xl"
-            className={cn(btnClassName, "relative")}
+            className={cn(ToolbarButtonClassName, "relative")}
             data-active={activeTool === "text"}
             onClick={() => selectTool("text")}
           />
@@ -98,47 +69,23 @@ export function TextMenu({ btnClassName }: Props) {
       <DropdownMenuContent
         align="center"
         side={isMobile ? "top" : "left"}
-        className="bg-background/40 backdrop-blur"
+        className={cn("flex bg-background/40 backdrop-blur", {
+          "flex-col min-w-40": !isMobile,
+          "flex-row overflow-x-scroll max-w-80": isMobile,
+        })}
         style={{ width: "auto" }}
         sideOffset={10}
       >
         <div
-          className={cn("flex", {
-            "flex-col": !isMobile,
-            "flex-row": isMobile,
-          })}
+          className={cn(
+            "grid justify-center items-center border-foreground/10 gap-1",
+            {
+              "grid-cols-4 py-2": !isMobile,
+              "grid-cols-5 px-2 ": isMobile,
+            },
+          )}
         >
-          <div
-            className={cn(
-              "grid justify-center items-center border-foreground/10 gap-3",
-              {
-                "grid-cols-2 py-4": !isMobile,
-                "grid-cols-5 px-4 ": isMobile,
-              },
-            )}
-          >
-            {paletteColors.map((color) => {
-              const hex = getColorValue(themeColors, color, paletteVariant);
-              const isSelected = color === paletteSelected;
-              return (
-                <button
-                  key={color}
-                  type="button"
-                  title={color}
-                  aria-label={`${color} color`}
-                  aria-pressed={isSelected}
-                  onClick={() => selectToolColor(color)}
-                  className={cn(
-                    "size-5 mx-auto shrink-0 cursor-pointer rounded-full border transition-transform hover:scale-110",
-                    isSelected
-                      ? "border-foreground/50 ring-2 ring-foreground/25 ring-offset-1 ring-offset-background"
-                      : "border-black/10",
-                  )}
-                  style={{ backgroundColor: hex }}
-                />
-              );
-            })}
-          </div>
+          <DrawColorOptions onColorChange={(color) => setTextColor(color)} />
         </div>
       </DropdownMenuContent>
     </DropdownMenu>

@@ -331,6 +331,7 @@ export {
   getColorStyleItems,
   getFontStyleItems,
   type StyleValuesForUi,
+  STYLES,
 } from "./lib/styles";
 export {
   Tldraw,
