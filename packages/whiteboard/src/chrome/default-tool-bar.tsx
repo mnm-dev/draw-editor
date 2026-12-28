@@ -6,6 +6,7 @@ import { useIsMobile } from "../hooks/media-query";
 import { cn } from "cn";
 
 import { DrawMenu } from "./toolbar/draw-menu";
+import { TextMenu } from "./toolbar/text-menu";
 
 const BTN_CLASS = cn(
   "hover:bg-primary/30 rounded-lg! hover:text-secondary",
@@ -73,6 +74,7 @@ export function DefaultToolbar() {
           <MousePointerIcon />
         </Button>
         <DrawMenu btnClassName={BTN_CLASS} />
+        <TextMenu btnClassName={BTN_CLASS} />
       </ButtonGroup>
     </div>
   );
