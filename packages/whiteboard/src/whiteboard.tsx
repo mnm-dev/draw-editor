@@ -6,7 +6,12 @@ import {
   type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
-import { Tldraw, type Editor, type TLComponents } from "@draw-editor/core";
+import {
+  Tldraw,
+  type Editor,
+  type TLComponents,
+  type TLDefaultColorStyle,
+} from "@draw-editor/core";
 import { SlideCameraController } from "./slides/camera-controller";
 import { WhiteboardContextMenu } from "./chrome/context-menu";
 import { getSlideStageRect, type SlideStageRect } from "./layout-constants";
@@ -20,6 +25,7 @@ import {
   WhiteboardComponentsProvider,
   type WhiteboardComponents,
 } from "./chrome/components";
+import { DrawPaletteProvider } from "./chrome/palette";
 
 function SlideLoadingScreen() {
   return <div className="tl-loading" aria-hidden />;
@@ -49,6 +55,10 @@ export interface WhiteboardProps {
   children?: ReactNode;
   /** Structural chrome overrides (e.g. `UserMenu`). Defaults to `null` slots. */
   components?: WhiteboardComponents;
+  /** Pen colors for the draw-tool menu palette. Defaults to common colors. */
+  drawColors?: readonly TLDefaultColorStyle[];
+  /** Highlighter colors for the draw-tool menu palette. Defaults to common colors. */
+  highlightColors?: readonly TLDefaultColorStyle[];
 }
 
 export function Whiteboard({
@@ -57,6 +67,8 @@ export function Whiteboard({
   onMount,
   children,
   components,
+  drawColors,
+  highlightColors,
 }: WhiteboardProps) {
   const shellRef = useRef<HTMLDivElement>(null);
   const stageContentRef = useRef<HTMLDivElement>(null);
@@ -119,6 +131,7 @@ export function Whiteboard({
 
   return (
     <WhiteboardComponentsProvider components={components}>
+      <DrawPaletteProvider draw={drawColors} highlight={highlightColors}>
       <div
         ref={shellRef}
         tabIndex={-1}
@@ -183,6 +196,7 @@ export function Whiteboard({
           className="pointer-events-none absolute inset-0 z-20 select-none"
         />
       </div>
+      </DrawPaletteProvider>
     </WhiteboardComponentsProvider>
   );
 }

@@ -23,9 +23,14 @@ export type {
   WhiteboardComponents,
   WhiteboardComponentsProviderProps,
   UserMenuProps,
-  MenuGroupsProps,
-  UndoRedoProps,
 } from "./chrome/components";
+export {
+  DrawPaletteProvider,
+  useDrawPalette,
+  DEFAULT_DRAW_COLORS,
+  DEFAULT_HIGHLIGHT_COLORS,
+} from "./chrome/palette";
+export type { DrawPalette } from "./chrome/palette";
 export { DefaultUserMenu } from "./chrome/default-user-menu";
 export { DefaultMenuGroups } from "./chrome/default-menu-groups";
 export { DefaultUndoRedo } from "./chrome/default-undo-redo";
