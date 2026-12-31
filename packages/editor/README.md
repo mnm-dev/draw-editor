@@ -1,7 +1,14 @@
 # @mlsmart/editor
 
-Infinite-canvas editor built on the private `@draw-editor/core` engine, with
-custom shapes, tools, and geometry instruments included.
+Infinite-canvas editor built on `@draw-editor/core`, an internal fork of
+[tldraw](https://tldraw.dev), with custom shapes, tools, and geometry
+instruments included.
+
+`@draw-editor/core` is not published to npm. It is a private fork of the
+tldraw editor maintained for this project, and its API, shapes, and exports
+track tldraw with project-specific modifications. Because it is an internal
+fork of tldraw, its use and distribution remain subject to the upstream tldraw
+license and terms.
 
 The package bundles `@draw-editor/core` into the published output, so consumers
 only need React and this package. Everything exported by `@draw-editor/core` is
