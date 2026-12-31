@@ -22,14 +22,14 @@ function run(command, args) {
 const args = process.argv.slice(2);
 if (args.length === 0 || args.includes("--help") || args.includes("-h")) {
   console.log(
-    "Usage: pnpm release:pkg <package-name-or-path> <patch|minor|major|version>",
+    "Usage: pnpm release:editor <patch|minor|major|version>",
   );
   process.exit(args.length === 0 ? 1 : 0);
 }
 
 if (args.length !== 2) {
   console.error(
-    "Usage: pnpm release:pkg <package-name-or-path> <patch|minor|major|version>",
+    "Usage: pnpm release:editor <patch|minor|major|version>",
   );
   process.exit(1);
 }

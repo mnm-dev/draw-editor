@@ -22,22 +22,10 @@ const CORE_ASSETS = [
 // Per-package publish settings. Packages without an entry get sensible defaults
 // based on their directory name.
 const PACKAGE_CONFIG = {
-  "@mnm-dev/canvas-slides": {
-    outDir: "canvas-slides",
-    tagPrefix: "v",
-    versionEnv: "CANVAS_SLIDES_VERSION",
-    assets: CORE_ASSETS,
-  },
   "@mlsmart/editor": {
     outDir: "editor",
     tagPrefix: "editor-v",
     versionEnv: "EDITOR_VERSION",
-    assets: CORE_ASSETS,
-  },
-  "@mlsmart/whiteboard": {
-    outDir: "whiteboard",
-    tagPrefix: "whiteboard-v",
-    versionEnv: "WHITEBOARD_VERSION",
     assets: CORE_ASSETS,
   },
 };

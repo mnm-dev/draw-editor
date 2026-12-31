@@ -37,7 +37,7 @@ function walkDeclarations(dir, visit) {
 function rewriteSpecifiers(file, distDir, packageNames) {
   const text = readFileSync(file, "utf8");
   const next = text.replace(
-    /((?:from|import|require)\s*\(?\s*)(['"])([^'"]+)\2/g,
+    /((?:from|import|require|declare\s+module)\s*\(?\s*)(['"])([^'"]+)\2/g,
     (match, prefix, quote, specifier) => {
       const workspaceName = [...packageNames].find(
         (name) => specifier === name || specifier.startsWith(`${name}/`),

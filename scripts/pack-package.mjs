@@ -44,7 +44,7 @@ function parseArgs(argv) {
 
     if (arg === "--help" || arg === "-h") {
       console.log(
-        "Usage: pnpm pack:pkg <package-name-or-path> [--version X.Y.Z] [--skip-build]",
+        "Usage: pnpm pack:editor [--version X.Y.Z] [--skip-build]",
       );
       process.exit(0);
     }
@@ -74,7 +74,7 @@ function parseArgs(argv) {
 
   if (!selector) {
     console.error(
-      "Usage: pnpm pack:pkg <package-name-or-path> [--version X.Y.Z] [--skip-build]",
+      "Usage: pnpm pack:editor [--version X.Y.Z] [--skip-build]",
     );
     process.exit(1);
   }

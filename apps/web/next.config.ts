@@ -2,6 +2,7 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   transpilePackages: [
+    "@mlsmart/editor",
     "@draw-editor/core",
     "@draw-editor/driver",
     "@draw-editor/editor",
